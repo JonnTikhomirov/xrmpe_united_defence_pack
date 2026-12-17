@@ -38,7 +38,10 @@
 	df_yantar
 	df_arena
 	;-SP
-	df_pripyat_center			 = ;+UP
+	;+UP
+	df_pripyat_center
+	df_dead_city
+	;-UP
 
 [mp_agroprom]
         weathers                         = [default]
@@ -192,3 +195,9 @@ weathers	= weather_df_pripyat_center
 logic_restrictors = defence_logic_restrictor, defence_logic_restrictor_ignitions, df_pripyat_center_logic_restrictor_music
 start_hours_range = 0, 24
 lobby_light_offset = 0, 0, 0; +UP
+
+[df_dead_city]
+weathers	= dynamic_default
+logic_restrictors = defence_logic_restrictor, df_pripyat_center_logic_restrictor_music
+start_hours_range = 0, 24
+lobby_light_offset = 0, 0, 0
