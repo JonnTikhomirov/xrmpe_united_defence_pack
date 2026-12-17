@@ -83,13 +83,13 @@
 [df_derevnya]
         weathers                         = dynamic_default;default_np_cloudy; +UP
 		logic_restrictors = defence_logic_restrictor, defence_logic_restrictor_music; +UP
-		start_hours_range = 0, 24; +UP
+		start_hours_range = 3, 18; +UP
 		lobby_light_offset = 0, 0, 0; +UP
 
 [df_baryer]
         weathers                         = dynamic_default
 		logic_restrictors = defence_logic_restrictor, defence_logic_restrictor_music; +UP
-		start_hours_range = 0, 24; +UP
+		start_hours_range = 3, 16; +UP
 		lobby_light_offset = 0, 0, 0; +UP
 		
 [df_zastava]
@@ -110,7 +110,7 @@
 
 [df_polygon]
         weathers                         = dynamic_default;[default]; +UP
-		start_hours_range = 0, 24; +UP
+		start_hours_range = 3, 16; +UP
 		logic_restrictors = defence_logic_restrictor, df_polygon_logic_restrictor; +UP
 		lobby_light_offset = 0, 0, 0; +UP
 
@@ -118,6 +118,7 @@
 	weathers                         = dynamic_default
 	logic_restrictors = defence_logic_restrictor, defence_logic_restrictor_music; +UP
 	lobby_light_offset = 0, 0, 0; +UP
+	start_hours_range = 3, 16; +UP
 
 ; +dmr
 [df_yanov_station]
@@ -163,25 +164,25 @@
 weathers     = dynamic_default; +UP
 minimap_zoom = 2.0
 logic_restrictors = defence_logic_restrictor, df_esc_logic_restrictor_lights, defence_logic_restrictor_music; +UP
-start_hours_range = 0, 24; +UP
+start_hours_range = 2, 19; +UP
 
 [df_limansk]
 weathers     = dynamic_default; +UP
 minimap_zoom = 1.4
 logic_restrictors = defence_logic_restrictor, defence_logic_restrictor_ignitions, defence_logic_restrictor_music; +UP
-start_hours_range = 0, 24; +UP
+start_hours_range = 3, 17; +UP
 
 [df_pripyat]
 weathers     = dynamic_default; +UP
 minimap_zoom = 1.2
 logic_restrictors = defence_logic_restrictor, defence_logic_restrictor_ignitions, df_pripyat_logic_restrictor_music; +UP
-start_hours_range = 0, 24; +UP
+start_hours_range = 3, 16; +UP
 
 [df_yantar]
 weathers     = weather_df_pripyat_center; +UP
 minimap_zoom = 1.4
 logic_restrictors = defence_logic_restrictor, defence_logic_restrictor_ignitions, df_yantar_logic_restrictor_music; +UP
-start_hours_range = 0, 24; +UP
+start_hours_range = 3, 17; +UP
 
 [df_arena]
 weathers     = indoor; +UP
@@ -193,11 +194,11 @@ logic_restrictors = df_arena_logic_restrictor_tips; +UP
 [df_pripyat_center]
 weathers	= weather_df_pripyat_center
 logic_restrictors = defence_logic_restrictor, defence_logic_restrictor_ignitions, df_pripyat_center_logic_restrictor_music
-start_hours_range = 0, 24
+start_hours_range = 3, 18
 lobby_light_offset = 0, 0, 0; +UP
 
 [df_dead_city]
 weathers	= dynamic_default
 logic_restrictors = defence_logic_restrictor, df_pripyat_center_logic_restrictor_music
-start_hours_range = 0, 24
+start_hours_range = 3, 17
 lobby_light_offset = 0, 0, 0
