@@ -1574,7 +1574,19 @@ fire_wound_immunity		= 0.7
 [explosive_gaz_balon]:explosive_fuelcan
 $spawn                        = "weapons\explosive\gaz_balon"
 visual                        = dynamics\balon\gaz_balon.ogf
-inv_name_short                = st_explosive_gaz_balon_short
+; +UDP
+; inv_name_short                = st_explosive_gaz_balon_short
+inv_name                      = st_udp_gas_cylinder
+inv_name_short                = st_udp_gas_cylinder
+description                   = st_udp_gas_cylinder_descr
+inv_weight                    = 8
+inv_grid_width                = 2
+inv_grid_height               = 2
+inv_grid_x                    = 28
+inv_grid_y                    = 0
+can_take                      = true
+default_to_ruck               = true
+; -UDP
 
 
 [explosive_tank]:identity_immunities,delayed_action_fuse,default_weapon_params
@@ -1586,27 +1598,47 @@ $prefetch			= 16
 class				= S_EXPLO
 cform				= skeleton
 visual				= dynamics\balon\kanistra.ogf
-inv_name			=
-inv_name_short		= st_explosive_fuelcan_short
-inv_weight			= .1
+; +UDP Канистра в рюкзаке и на земле, огонь при разрушении
+; inv_name			=
+; inv_name_short		= st_explosive_fuelcan_short
+; inv_weight			= .1
+;
+; inv_grid_width		= 1
+; inv_grid_height		= 1
+; inv_grid_x			= 9
+; inv_grid_y			= 9
+; ;вещь невозможно подобрать
+; can_take			= false
+inv_name			= st_udp_fuel_can
+inv_name_short		= st_udp_fuel_can
+description			= st_udp_fuel_can_descr
+inv_weight			= 5
+inv_grid_width		= 2
+inv_grid_height		= 2
+inv_grid_x			= 30
+inv_grid_y			= 0
 
-inv_grid_width		= 1
-inv_grid_height		= 1
-inv_grid_x			= 9
-inv_grid_y			= 9
-;вещь невозможно подобрать
-can_take			= false
+kill_msg_x				= 489
+kill_msg_y				= 218
+kill_msg_width			= 20
+kill_msg_height			= 20
+
+can_take			= true
+default_to_ruck		= true
+script_binding		= bind_dynamic_light.init_fuel_can
+fire_profile		= grenade_molotov_light
+time_to_explode		= 0.f
+; -UDP
 
 cost				= 50
 ;-------------------------------------------------------------------------------
-blast				= 1.90
-blast_r				= 10
-blast_impulse		= 250
-;delete
+blast				= 1.5;1.90; +UDP
+blast_r				= 6;10; +UDP
+blast_impulse		= 0; 250; +UDP
 blast_impulse_factor = 1
 
 
-frags				= 6
+frags				= 0;6; +UDP Без поражающих осколков
 frags_r				= 20
 frag_hit			= 0.85
 frag_hit_impulse	= 150
@@ -1638,7 +1670,7 @@ immunities_sect			= explosive_tank_immunities_sect
 [explosive_tank_immunities_sect]
 ;коэффициенты для попаданий различными типами хитов
 burn_immunity			= 0.0
-strike_immunity			= 1.0
+strike_immunity			= 0.0; 1.0;+UDP Падение при выбрасывании не повреждает канистру
 shock_immunity			= 1.0
 wound_immunity			= 1.0
 radiation_immunity		= 1.0
@@ -2004,69 +2036,79 @@ explosion_immunity		= 1
 fire_wound_immunity		= 0.7
 
 
-[explosive_mobiltank]:identity_immunities,delayed_action_fuse,default_weapon_params
-
-GroupControlSection	= spawn_group
-discovery_dependency =
+; +UDP Канистра из Мёртвого города наследует свойства обычной канистры
+; [explosive_mobiltank]:identity_immunities,delayed_action_fuse,default_weapon_params
+;
+; GroupControlSection	= spawn_group
+; discovery_dependency =
+; $spawn 				= "weapons\explosive\mobiltank"
+; $prefetch			= 16
+; class				= S_EXPLO
+; cform				= skeleton
+; visual				= dynamics\balon\kanistra.ogf
+; inv_name			=
+; inv_name_short		= st_explosive_fuelcan_short
+; inv_weight			= .1
+;
+; inv_grid_width		= 1
+; inv_grid_height		= 1
+; inv_grid_x			= 9
+; inv_grid_y			= 9
+; ;вещь невозможно подобрать
+; can_take			= false
+;
+; cost				= 500
+; ;-------------------------------------------------------------------------------
+; blast				= 1.80
+; blast_r				= 8
+; blast_impulse		= 250
+; ;delete
+; blast_impulse_factor = 1
+;
+;
+; frags				= 5
+; frags_r				= 18
+; frag_hit			= 0.8
+; frag_hit_impulse	= 150
+;
+; hit_type_blast		= explosion
+; hit_type_frag		= light_burn
+;
+; up_throw_factor		= 1.0
+; ;-------------------------------------------------------------------------------
+; wm_size                  = 0.1
+;
+; explode_particles		 = explosions\explosion_mobiltank
+;
+; light_color		         = 1.9,1.2,0.5
+; light_range		         = 30.0
+; light_time 		         = 1
+;
+; ;трассы от осколков
+; fragment_speed				= 100		;скорость осколков (м/с)
+;
+; explode_duration		 = 5		;подолжительность взрыва (с)
+;
+;
+; ;звуки
+; snd_explode = ambient\explosions\barrel_explosion_a_1
+; immunities_sect			= explosive_mobiltank_immunities_sect
+; ;wallmarks
+; wallmark_section		= explosion_marks
+[explosive_mobiltank]:explosive_tank
 $spawn 				= "weapons\explosive\mobiltank"
-$prefetch			= 16
-class				= S_EXPLO
-cform				= skeleton
-visual				= dynamics\balon\kanistra.ogf
-inv_name			=
-inv_name_short		= st_explosive_fuelcan_short
-inv_weight			= .1
-
-inv_grid_width		= 1
-inv_grid_height		= 1
-inv_grid_x			= 9
-inv_grid_y			= 9
-;вещь невозможно подобрать
-can_take			= false
-
+inv_weight			= 4
 cost				= 500
-;-------------------------------------------------------------------------------
-blast				= 1.80
-blast_r				= 8
-blast_impulse		= 250
-;delete
-blast_impulse_factor = 1
-
-
-frags				= 5
-frags_r				= 18
-frag_hit			= 0.8
-frag_hit_impulse	= 150
-
-hit_type_blast		= explosion
-hit_type_frag		= light_burn
-
-up_throw_factor		= 1.0
-;-------------------------------------------------------------------------------
-wm_size                  = 0.1
-
-explode_particles		 = explosions\explosion_mobiltank
-
-light_color		         = 1.9,1.2,0.5
-light_range		         = 30.0
-light_time 		         = 1
-
-;трассы от осколков
-fragment_speed				= 100		;скорость осколков (м/с)
-
-explode_duration		 = 5		;подолжительность взрыва (с)
-
-
-;звуки
-snd_explode = ambient\explosions\barrel_explosion_a_1
-immunities_sect			= explosive_mobiltank_immunities_sect
-;wallmarks
-wallmark_section		= explosion_marks
+immunities_sect		= explosive_mobiltank_immunities_sect
+; -UDP
 
 [explosive_mobiltank_immunities_sect]
 ;коэффициенты для попаданий различными типами хитов
 burn_immunity			= 0.0
-strike_immunity			= 1.0
+; +UDP Падение при выбрасывании не повреждает канистру
+; strike_immunity			= 1.0
+strike_immunity			= 0.0
+; -UDP
 shock_immunity			= 1.0
 wound_immunity			= 1.0
 radiation_immunity		= 1.0

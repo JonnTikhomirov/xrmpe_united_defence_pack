@@ -182,6 +182,21 @@
 		<text>An exoskeleton designed for use by scientific security personnel. It has excellent bullet protection, and its improved servos, which make it easier to work with heavy weapons, can be a great help in defending a science camp. During the field work, these servos will be sufficient to help transport heavy equipment, batteries, or a large number of SIM card containers that may be useful for scientific expeditions inside the Zone</text>
 	</string>
 
+	<!-- +UDP Переносные взрывоопасные предметы -->
+	<string id="st_udp_gas_cylinder">
+		<text>Gas cylinder</text>
+	</string>
+	<string id="st_udp_gas_cylinder_descr">
+		<text>A cylinder of compressed gas. Drop it in the enemy's path and shoot it from a safe distance.</text>
+	</string>
+	<string id="st_udp_fuel_can">
+		<text>Fuel can</text>
+	</string>
+	<string id="st_udp_fuel_can_descr">
+		<text>When the can ruptures, the fuel spills and ignites. The fire burns for about 30 seconds.</text>
+	</string>
+	<!-- -UDP -->
+
 	<string id="mp_explosive_barrel">
 		<text>Explosive barrel</text>
 	</string>

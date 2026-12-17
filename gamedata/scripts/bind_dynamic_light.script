@@ -161,21 +161,11 @@ function light_explosive_binder:__init(obj) super(obj)
 	self.func_fastcall = self.fastcall
 end
 
-function light_explosive_binder:net_spawn(sobj)
-	if not dynamic_light_binder.net_spawn(self, sobj) then
-		return false
-	end
-
-	local ini = system_ini()
-	local sect = self.object:section()
-	if OnClient() then
-		self.particles_explode_path = utils.cfg_get_string(ini, sect, "particles_explode", self.object, false, "", nil)
-		self.snd_explode_path 		= utils.cfg_get_string(ini, sect, "snd_explode", self.object, false, "", nil)
-	end
+local function load_explosion_settings(self, ini, sect)
 	self.explosive_replacement 	= utils.cfg_get_string(ini, sect, "explosive_replacement", self.object, false, "", nil)
 	self.throwable_part 		= utils.cfg_get_string(ini, sect, "throwable_part", self.object, false, "", nil)
-	self.explode_on_kick 		= utils.cfg_get_bool(ini, sect, "explode_on_kick", self.object, false, false)
 
+-- 	self.explode_on_kick 		= utils.cfg_get_bool(ini, sect, "explode_on_kick", self.object, false, false)
 	self.parts_count 			= utils.cfg_get_number(ini, sect, "parts_count", self.object, false, 5)
 	self.parts_impulse 			= utils.cfg_get_number(ini, sect, "parts_impulse", self.object, false, 10.0)
 
@@ -197,8 +187,24 @@ function light_explosive_binder:net_spawn(sobj)
 	-- Смещение и высота спавна частей относительно точки взрыва.
 	self.parts_spawn_offset 	= utils.cfg_get_number(ini, sect, "parts_spawn_offset", self.object, false, 0)
 	self.parts_spawn_height 	= utils.cfg_get_number(ini, sect, "parts_spawn_height", self.object, false, 0)
+--	self.object:set_fastcall(self.fastcall, self)
+end
 
+function light_explosive_binder:net_spawn(sobj)
+	if not dynamic_light_binder.net_spawn(self, sobj) then
+		return false
+	end
+
+	local ini = system_ini()
+	local sect = self.object:section()
+	if OnClient() then
+		self.particles_explode_path = utils.cfg_get_string(ini, sect, "particles_explode", self.object, false, "", nil)
+		self.snd_explode_path 		= utils.cfg_get_string(ini, sect, "snd_explode", self.object, false, "", nil)
+	end
+	self.explode_on_kick 		= utils.cfg_get_bool(ini, sect, "explode_on_kick", self.object, false, false)
+	load_explosion_settings(self, ini, sect)
 	self.object:set_fastcall(self.fastcall, self)
+	return true
 end
 
 local explode_particles = {}
@@ -241,15 +247,6 @@ function light_explosive_binder:need_explode()
 	return not self.exploded and self.explode_on_kick and self:detect_impact()
 end
 
-function light_explosive_binder:explode()
-	if self.exploded or self.released then
-		return
-	end
-	self.exploded = true
-
-	self:throw_parts()
-	self:explode_replacement()
-end
 
 function light_explosive_binder:explode_replacement()
 	if self.released or not self.explosive_replacement or self.explosive_replacement == "" then
@@ -263,7 +260,8 @@ function light_explosive_binder:explode_replacement()
 	end
 end
 
-function light_explosive_binder:throw_parts()
+-- Общий разлёт горящих частей с учётом источника огня
+local function throw_parts(self, source)
 	if not self.throwable_part or self.throwable_part == "" then
 		return
 	end
@@ -282,6 +280,9 @@ function light_explosive_binder:throw_parts()
 	local spawn_height   = self.parts_spawn_height   or 0.08
 
 	local base_pos = self.object:position()
+	local self_sobj = alife():object(self.object:id())
+	local m_level_vertex_id = self_sobj and self_sobj.m_level_vertex_id or 0
+	local m_game_vertex_id = self_sobj and self_sobj.m_game_vertex_id or 0
 
 	for i = 1, count do
 		-- Равномерное распределение по окружности.
@@ -330,23 +331,88 @@ function light_explosive_binder:throw_parts()
 			base_pos.y + spawn_height,
 			base_pos.z + dir_z * spawn_offset
 		)
-		local m_level_vertex_id = 0
-		local m_game_vertex_id = 0
-		local self_sobj = alife():object(self.object:id())
-		if self_sobj then
-			m_level_vertex_id = self_sobj.m_level_vertex_id
-			m_game_vertex_id = self_sobj.m_game_vertex_id
-		end
 		local sobj = utils.alife_create(self.throwable_part, spawn_pos, m_level_vertex_id, m_game_vertex_id)
 		if sobj then
 			level.client_spawn_manager():add(sobj.id, 65535, function(id, obj)
 				utils.apply_impulse(obj, vel)
 			end)
-			update_parents_info(sobj.id, self.object)
+			update_parents_info(sobj.id, source)
 		end
 	end
 
 end
+
+-- +UDP Молотов и канистра используют один разлёт, канистра загорается только на сервере
+function light_explosive_binder:explode()
+	if self.exploded or self.released then
+		return
+	end
+	self.exploded = true
+
+	throw_parts(self, self.object)
+	self:explode_replacement()
+end
+
+-- Канистра остаётся штатным взрывоопасным предметом. Вспышку и звук создаёт движок.
+function init_fuel_can(obj)
+	if OnServer() then
+		obj:bind_object(fuel_can_binder(obj))
+	end
+end
+
+class "fuel_can_binder" (object_binder)
+function fuel_can_binder:__init(obj) super(obj)
+end
+
+function fuel_can_binder:net_spawn(sobj)
+	if not object_binder.net_spawn(self, sobj) then
+		return false
+	end
+
+	local ini = system_ini()
+	local profile = ini:r_string(self.object:section(), "fire_profile")
+	load_explosion_settings(self, ini, profile)
+	self.object:set_fastcall(self.fastcall, self)
+	return true
+end
+
+function fuel_can_binder:fastcall()
+	if self.released or self.ignited then
+		return true
+	end
+
+	local parent = self.object:parent()
+	if parent then
+		self.owner_id = db.mp_actors[parent:id()] and parent:id() or nil
+		return false
+	end
+
+	-- При нулевой задержке разрушение канистры и поджог происходят вместе.
+	if self.object:condition() > 0 then
+		return false
+	end
+
+	local sobj = alife():object(self.object:id())
+	if not sobj then
+		return true
+	end
+
+	self.ignited = true
+	local source = db.mp_actors[self.owner_id] or self.object
+	throw_parts(self, source)
+	local fire = utils.alife_create(self.explosive_replacement, self.object:position(),
+		sobj.m_level_vertex_id, sobj.m_game_vertex_id)
+	if fire then
+		update_parents_info(fire.id, source)
+	end
+	return true
+end
+
+function fuel_can_binder:net_destroy()
+	self.released = true
+	object_binder.net_destroy(self)
+end
+-- -UDP
 
 function light_explosive_binder:detect_impact()
 	local shell = self.object:get_physics_shell()
@@ -469,7 +535,7 @@ function light_molotov_fire:net_spawn(sobj)
 
 	self.weapon_id = self.object:id()
 	self.weapon_sect = nil
-	self.hit_source = self.object
+	self.hit_source_id = nil
 	self.hit_power = 0.029--0.05
 	self.hit_delta = 0
 	self.min_hit_delta = 0--200
@@ -478,55 +544,30 @@ function light_molotov_fire:net_spawn(sobj)
 		return true
 	end
 
-	local info = get_parents_info(sobj.id) -- летящий осколок или летящая бутылка
-	if info and db.mp_actors then
-		local actor = db.mp_actors[info.id]
-		if actor then
-			self.hit_source = actor
-		else
-			info = get_parents_info(info.id) -- летящая бутылка или летящая граната
-			if info then
-				if info.clsid == clsid.wpn_grenade_f1_s then
-					self.weapon_sect = info.section
-				end
-				actor = db.mp_actors[info.id]
-				if actor then
-					self.hit_source = actor
-				else
-					info = get_parents_info(info.id) -- летящая граната или граната
-					if info then
-						if info.clsid == clsid.wpn_grenade_f1_s and not self.weapon_sect then
-							self.weapon_sect = info.section
-						end
-						actor = db.mp_actors[info.id]
-						if actor then
-							self.hit_source = actor
-						else
-							info = get_parents_info(info.id) -- граната или игрок
-							if info then
-								if info.clsid == clsid.wpn_grenade_f1_s and not self.weapon_sect then
-									self.weapon_sect = info.section
-								end
-								actor = db.mp_actors[info.id]
-								if actor then
-									self.hit_source = actor
-								else
-									info = get_parents_info(info.id) -- игрок
-									if info then
-										actor = db.mp_actors[info.id]
-										if actor then
-											self.hit_source = actor
-										end
-									end
-								end
-							end
-						end
-					end
-				end
-			end
+	-- Поиск игрока и оружия по ограниченной цепочке родителей
+	-- Самый длинный путь от огня к игроку проходит через осколок, бутылку и две гранаты.
+	local id = sobj.id
+	for depth = 1, 5 do
+		local info = get_parents_info(id)
+		if not info then
+			break
 		end
+
+		if info.clsid == clsid.obj_explosive or info.clsid == clsid.obj_explosive_s then
+			-- У канистры без владельца нет цепочки гранаты.
+			self.weapon_id = info.id
+			break
+		end
+		if db.mp_actors[info.id] then
+			self.hit_source_id = info.id
+			break
+		end
+		if info.clsid == clsid.wpn_grenade_f1_s and not self.weapon_sect then
+			self.weapon_sect = info.section
+		end
+		id = info.id
 	end
-	
+
 	if self.weapon_sect then
 		if not fake_weapons_ids[self.weapon_sect] then
 			local w_sobj = utils.alife_create(self.weapon_sect, vector():set(0,0,0),0,0, db.actor:id())
@@ -597,7 +638,8 @@ end
 
 function light_molotov_fire:hit_to(obj)
 	if OnServer() then
-		utils.hit_ex(obj, self.hit_source:id(), hit.light_burn, self.hit_power, self.weapon_id)
+		local source = db.mp_actors[self.hit_source_id] or self.object
+		utils.hit_ex(obj, source:id(), hit.light_burn, self.hit_power, self.weapon_id)
 	else
 		local fx = "damage_fx\\burn_creatures00";
 		if obj:get_bone_id("bip01_pelvis") ~= 65535 then
