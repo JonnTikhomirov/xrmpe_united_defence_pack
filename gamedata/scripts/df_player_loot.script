@@ -1,0 +1,225 @@
+-- +UDP Рюкзак на месте удалённого игрока или его трупа в «Обороне»
+local backpack_section = "df_player_backpack"
+local pending = {}
+-- При передаче между игроками действительна только запись последнего владельца.
+-- Слабые ссылки не удерживают записи после очистки инвентаря.
+local last_entry = setmetatable({}, {__mode = "v"})
+local ammo_packet = nil
+
+-- +UDP Нож, налобный фонарь и болт не оставляем в рюкзаке
+local excluded_sections = {
+	wpn_knife = true,
+	mp_wpn_knife = true,
+	wpn_knife_mp = true,
+	device_torch = true,
+	mp_device_torch = true,
+	bolt = true
+}
+-- -UDP
+
+-- Количество в пачке меняется и без событий подбора и выброса.
+-- Как в lua_helper.Get_AmmoLeft, последние два байта STATE содержат ammo_left.
+local function ammo_left(sobj)
+	ammo_packet = ammo_packet or net_packet()
+	ammo_packet:w_begin(0)
+	sobj:STATE_Write(ammo_packet)
+	ammo_packet:r_seek(ammo_packet:w_tell() - 2)
+	return ammo_packet:r_u16()
+end
+
+function remember(items, item)
+	local id = item:id()
+	local section = item:section()
+	-- +UDP При повторном использовании ID убираем и прежнюю запись
+	if excluded_sections[section] then
+		items[id] = nil
+		last_entry[id] = nil
+		return
+	end
+	-- -UDP
+	local entry = items[id]
+	if not entry or entry.section ~= section then
+		local ini = system_ini()
+		entry = {
+			section = section,
+			ammo = ini:line_exist(section, "box_size"),
+			weapon = ini:line_exist(section, "ammo_mag_size"),
+			upgradable = ini:line_exist(section, "upgrades")
+		}
+		items[id] = entry
+	end
+
+	last_entry[id] = entry
+	entry.removed_frame = nil
+	entry.condition = item:condition()
+	if not entry.ammo and not entry.weapon and not entry.upgradable then return end
+
+	local sobj = alife():object(id)
+	if not sobj then return end
+	if entry.ammo then
+		entry.count = ammo_left(sobj)
+	else
+		local pk = m_netpk.get(sobj, 1)
+		if pk and pk:isOk() then
+			local data = pk:get()
+			entry.ammo_elapsed = data.ammo_elapsed
+			entry.ammo_type = data.ammo_type
+			entry.addon_flags = data.addon_flags
+			entry.upgrades = data.upgrades
+		end
+	end
+end
+
+function on_drop(actor, items, item)
+	local id = item:id()
+	local entry = items[id]
+	if not entry then return end
+
+	local sim = alife()
+	local sobj = sim and sim:object(id)
+	if sobj and sobj.parent_id ~= actor:id() and sobj.parent_id ~= 65535 then
+		-- Предмет уже взяли с трупа или переложили в другой ящик.
+		items[id] = nil
+		return
+	end
+
+	-- При отсоединении ещё доступно последнее состояние игрового объекта.
+	entry.condition = item:condition()
+	if entry.ammo and sobj then
+		entry.count = ammo_left(sobj)
+	elseif entry.ammo_elapsed then
+		entry.ammo_elapsed = item:get_ammo_in_magazine() or entry.ammo_elapsed
+	end
+	if sim and sim:object(actor:id()) then
+		-- Движок может удалять дочерние объекты перед самим персонажем.
+		-- В таком случае учитываем их только в кадре совместного удаления.
+		entry.removed_frame = device().frame
+	end
+end
+
+function refresh(actor, items)
+	-- К моменту net_destroy движок уже может разобрать инвентарь.
+	if not alife():object(actor:id()) then return items end
+	local current = {}
+	local frame = device().frame
+	for id, entry in pairs(items) do
+		if entry.removed_frame == frame then current[id] = entry end
+	end
+	-- Тот же полный обход, что в меню инвентаря, включая экипированные предметы.
+	actor:iterate_inventory(function(_, item)
+		remember(items, item)
+		current[item:id()] = items[item:id()]
+	end, nil)
+	return current
+end
+
+function queue(actor, items)
+	if not db.actor then return end
+	local frame = device().frame
+	for id, entry in pairs(items) do
+		if entry.removed_frame and entry.removed_frame ~= frame then items[id] = nil end
+	end
+	if not next(items) then return end
+	-- Оставляем только данные, без ссылок на удаляемые игровые объекты.
+	table.insert(pending, {
+		pos = vector():set(actor:position()),
+		lvid = actor:level_vertex_id(),
+		gvid = actor:game_vertex_id(),
+		items = items
+	})
+end
+
+local function spawn_item(sim, bag, entry)
+	if entry.ammo then
+		return sim:create_ammo(entry.section, bag.position, bag.m_level_vertex_id,
+			bag.m_game_vertex_id, bag.id, entry.count)
+	end
+
+	local sobj = sim:create(entry.section, bag.position, bag.m_level_vertex_id, bag.m_game_vertex_id, bag.id)
+	if sobj and (entry.weapon or entry.upgrades or entry.condition < 1) then
+		-- Сохраняем параметры предмета, оставляя новому объекту его ID и владельца.
+		local pk = m_netpk.get(sobj, 1)
+		if pk and pk:isOk() then
+			local data = pk:get()
+			data.condition = entry.condition
+			data.upgrades = entry.upgrades or data.upgrades
+			if entry.ammo_elapsed then
+				data.ammo_elapsed = entry.ammo_elapsed
+				data.ammo_type = entry.ammo_type
+				data.addon_flags = entry.addon_flags
+			end
+			pk:set(data)
+		end
+	end
+	return sobj
+end
+
+local function spawn_backpack(sim, drop)
+	if not next(drop.items) then return end
+	local bag = sim:create(backpack_section, drop.pos, drop.lvid, drop.gvid)
+	if not bag then
+		to_log("! UDP Не удалось создать рюкзак игрока")
+		return
+	end
+	for _, entry in pairs(drop.items) do
+		if not spawn_item(sim, bag, entry) then
+			to_log("! UDP Не удалось поместить %s в рюкзак %s", entry.section, bag.id)
+		end
+	end
+end
+
+-- Создаём объекты после завершения сетевого удаления, вне net_destroy.
+function update()
+	if not next(pending) then return end
+	local sim = alife()
+	local drops = pending
+	pending = {}
+
+	-- Сначала исключаем уцелевшие предметы, пока спавн не занял освободившиеся ID.
+	for _, drop in ipairs(drops) do
+		for id, entry in pairs(drop.items) do
+			if last_entry[id] ~= entry or sim:object(id) or (entry.ammo and (entry.count or 0) <= 0) then
+				drop.items[id] = nil
+			end
+		end
+	end
+	for _, drop in ipairs(drops) do
+		spawn_backpack(sim, drop)
+	end
+end
+
+function clear()
+	pending = {}
+end
+
+function init(obj)
+	if OnServer() then
+		obj:bind_object(df_player_backpack_binder(obj))
+	end
+end
+
+class "df_player_backpack_binder" (object_binder)
+function df_player_backpack_binder:__init(obj) super(obj)
+	-- При спавне ящик может появиться раньше своего содержимого.
+	self.check_empty_at = time_global() + 2000
+end
+
+function df_player_backpack_binder:update(delta)
+	object_binder.update(self, delta)
+	if self.released then return end
+
+	local now = time_global()
+	if not self.object:is_inv_box_empty() then
+		self.check_empty_at = nil
+	elseif not self.check_empty_at then
+		-- Даём завершиться обмену, затем ещё раз проверяем содержимое.
+		self.check_empty_at = now + 500
+	elseif now >= self.check_empty_at then
+		local sobj = alife():object(self.object:id())
+		if sobj then
+			self.released = true
+			alife():release(sobj, true)
+		end
+	end
+end
+-- -UDP

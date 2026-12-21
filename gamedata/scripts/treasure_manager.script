@@ -238,6 +238,11 @@ function CTreasureManager:fill(se_obj, treasure_id)
 end
 
 function CTreasureManager:register_item(se_obj)
+	-- +UDP Рюкзаки игроков не участвуют в раздаче припасов по ящикам обороны
+	if se_obj:section_name() == "df_player_backpack" then
+		return false
+	end
+	-- -UDP
 	-- +UP
 	-- local spawn_ini = se_obj:spawn_ini()
 	-- if(spawn_ini:section_exist("secret")) then

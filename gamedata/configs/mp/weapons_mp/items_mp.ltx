@@ -349,6 +349,13 @@ $spawn              	= "network\devices\mp_detector_scientific"
 
 ;---------------------------------------------------------------------------
 
+; +UDP Обыскиваемый рюкзак с вещами удалённого игрока
+[df_player_backpack]:inventory_box
+$spawn              = ""
+visual              = dynamics\devices\dev_rukzak\dev_rukzak.ogf
+script_binding      = df_player_loot.init
+; -UDP
+
 [mp_players_rukzak]:identity_immunities
 $spawn              	= ""
 GroupControlSection	= spawn_group

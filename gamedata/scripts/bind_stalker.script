@@ -71,6 +71,13 @@ function mp_actor_binder:net_spawn(data)
 	db.add_obj(self.object)
 	db.add_mp_actor(self.object)
 
+	-- +UDP Снимок привязан к конкретному персонажу, включая оставшийся после возрождения труп
+	if OnServer() and GameType() == game_cl.game_id_df then
+		self.backpack_items = {}
+		self.backpack_refresh = 0
+	end
+	-- -UDP
+
 	self.deimos_intensity = nil
 
 	level.enable_input()
@@ -146,6 +153,11 @@ end
 function mp_actor_binder:on_item_take(obj)
 	--printf_msg("on_item_take [%s]", obj:name())
 	if OnServer() then
+		-- +UDP Учитываем подбор даже при выходе до следующего обновления
+		if self.backpack_items then
+			df_player_loot.remember(self.backpack_items, obj)
+		end
+		-- -UDP
 		treasure_manager.get_treasure_manager():on_item_take(obj:id(), self.object)-- +UDP
 	end
 	
@@ -245,10 +257,16 @@ function mp_actor_binder:update_quick_slots()
 end
 
 function mp_actor_binder:use_inventory_item(obj)
+	-- +UDP Не возвращаем израсходованный предмет при выходе в том же кадре
+	if self.backpack_items and obj then
+		self.backpack_items[obj:id()] = nil
+	end
+	-- -UDP
 	if OnClient() then self:update_quick_slots() end
 end
 
 function mp_actor_binder:on_item_drop(obj)
+	if self.backpack_items then df_player_loot.on_drop(self.object, self.backpack_items, obj) end -- +UDP
 	if OnClient() then self:update_quick_slots() end
 end
 -- -UDP
@@ -267,6 +285,12 @@ function actor_have_items()
 end
 
 function mp_actor_binder:update(delta)
+	-- +UDP Обновляем износ и остаток патронов, в том числе у хоста
+	if self.backpack_items and time_global() >= self.backpack_refresh then
+		self.backpack_items = df_player_loot.refresh(self.object, self.backpack_items)
+		self.backpack_refresh = time_global() + 500
+	end
+	-- -UDP
 	if LocalActor() ~= self.object:id() or (IsServerClient() and LocalActor() == self.object:id()) then
 		if OnServer() then
 			-- Апдейт прятание оружия игрока в зоне sr_no_weapon
@@ -374,6 +398,12 @@ function mp_actor_binder:update(delta)
 end
 
 function mp_actor_binder:net_destroy()
+	-- +UDP До удаления трупа вещи остаются в нём
+	if self.backpack_items then
+		df_player_loot.queue(self.object, self.backpack_items)
+		self.backpack_items = nil
+	end
+	-- -UDP
 	xr_sound.stop_sounds_by_id(self.object:id())
 	local board_factions = sim_board.get_sim_board().players
 	if(board_factions) then
@@ -557,6 +587,7 @@ function actor_binder:net_destroy()
 	level.show_weapon(true)
 	
 	if self.object:id() == SV_OBJECT_ID then
+		if OnServer() then df_player_loot.clear() end -- +UDP Не переносим рюкзаки на новую карту
 		db.del_actor(self.object)
 	end
 	
@@ -804,6 +835,7 @@ function actor_binder:update(delta)
 		-- Апдейт доступности для симуляции.
 		simulation_objects.get_sim_obj_registry():update_avaliability(alife():actor())
 		treasure_manager.get_treasure_manager():update()
+		df_player_loot.update() -- +UDP На сервере создаём рюкзаки удалённых персонажей
 	
 		if not self.loaded then
 			--get_console():execute("dump_infos")
