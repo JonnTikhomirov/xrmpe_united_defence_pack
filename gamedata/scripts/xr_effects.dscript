@@ -220,3 +220,29 @@ end
 function send_msg(actor, npc, p)
     news_manager.send_tip(db.actor, p[1], nil, "leader", nil, nil)
 end
+
+-- +UDP Замена штатного ПКМ на Полигоне при запуске карты
+function df_polygon_replace_pkm(actor, npc, sections)
+	if not OnServer() or story_flags.has_flag("DF_POLYGON_PKM_REPLACED") then
+		return
+	end
+
+	local sim = alife()
+	for id = 0, 65534 do
+		local original = sim:object(id)
+		if original and original:section_name() == "stationary_mgun" and original:name() == "df_pl_stationary_mgun" then
+			local section = sections[math.random(#sections)]
+			local gun = sim:create(section, original.position, original.m_level_vertex_id, original.m_game_vertex_id)
+			if gun then
+				gun.angle = original.angle
+				sim:release(original, true)
+				story_flags.give_flag("DF_POLYGON_PKM_REPLACED")
+			else
+				to_log("df_polygon: не удалось создать %s", section)
+			end
+			return
+		end
+	end
+	to_log("df_polygon: штатный ПКМ не найден")
+end
+-- -UDP

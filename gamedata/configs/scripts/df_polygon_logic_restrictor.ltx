@@ -1,6 +1,10 @@
+; +UDP
 [logic]
-active = sr_idle@wave_1_before
+active = sr_idle@replace_pkm
 type = sv_only
+
+[sr_idle@replace_pkm]
+on_info = sr_idle@wave_1_before %=df_polygon_replace_pkm(stationary_mgun_minigun:stationary_mgun_dshk:stationary_mgun_browning_m2)%
 
 [sr_idle@wave_1_before]
 on_info = {+defence_wave_1_start} sr_idle@wave_1, {+defence_wave_last_start} sr_idle@wave_1
