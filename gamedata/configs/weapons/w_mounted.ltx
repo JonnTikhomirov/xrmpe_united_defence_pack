@@ -121,3 +121,42 @@ kill_msg_height         = 30
 
 limit_y_rot = -0.8, 0.8 ; horizontal
 mouse_sense_koef = 0.08
+
+; +UDP Стационарные пулемёты для размещения на уровнях
+[stationary_mgun_minigun]:stationary_mgun
+$spawn                  = "weapons\stationary_mgun_minigun"
+visual					= dynamics\weapons\wpn_mounted_minigun\wpn_mounted_minigun_trenoga.ogf
+inv_name                = st_stationary_mgun_minigun
+inv_name_short          = st_stationary_mgun_minigun
+ammo_class              = mp_ammo_7.62x51
+rpm                     = 2400
+fire_dispersion_base    = 0.8
+fire_dispersion_null    = 0.8
+snd_shoot_start				= weapons\wpn_minigun_shoot
+snd_shoot_start1			= weapons\wpn_minigun_shoot
+snd_shoot_start2			= weapons\wpn_minigun_shoot
+snd_shoot_loop				= weapons\wpn_minigun_fireloop
+
+[stationary_mgun_dshk]:stationary_mgun
+$spawn                  = "weapons\stationary_mgun_dshk"
+visual					= dynamics\weapons\wpn_mounted_dshk\wpn_mounted_dshk_trenoga.ogf
+inv_name                = st_stationary_mgun_dshk
+inv_name_short          = st_stationary_mgun_dshk
+; Для 12,7х108 используем игровой профиль крупнокалиберного патрона из пака.
+ammo_class              = mp_ammo_50_bmg_explosive
+rpm                     = 600
+hit_power               = 1.15
+
+[stationary_mgun_browning_m2]:stationary_mgun
+$spawn                  = "weapons\stationary_mgun_browning_m2"
+visual					= dynamics\weapons\wpn_mounted_browning_m2\wpn_mounted_browning_m2_trenoga.ogf
+inv_name                = st_stationary_mgun_browning_m2
+inv_name_short          = st_stationary_mgun_browning_m2
+ammo_class              = mp_ammo_50_bmg_explosive
+rpm                     = 500
+hit_power               = 1.25
+snd_shoot_start				= weapons\wpn_browning_m2\wpn_browning_m2_shoot_1
+snd_shoot_start1			= weapons\wpn_browning_m2\wpn_browning_m2_shoot_1
+snd_shoot_start2			= weapons\wpn_browning_m2\wpn_browning_m2_shoot_1
+snd_shoot_loop				= weapons\wpn_browning_m2\wpn_browning_m2_loop
+; -UDP
