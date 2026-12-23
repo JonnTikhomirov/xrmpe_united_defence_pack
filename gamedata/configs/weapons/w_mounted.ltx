@@ -128,10 +128,11 @@ $spawn                  = "weapons\stationary_mgun_minigun"
 visual					= dynamics\weapons\wpn_mounted_minigun\wpn_mounted_minigun_trenoga.ogf
 inv_name                = st_stationary_mgun_minigun
 inv_name_short          = st_stationary_mgun_minigun
-ammo_class              = mp_ammo_7.62x51_minigun
-rpm                     = 2400
+ammo_class              = mp_ammo_7.62x51
+rpm                     = 1400
 fire_dispersion_base    = 0.8
 fire_dispersion_null    = 0.8
+hit_power				= 0.45
 snd_shoot_start				= weapons\wpn_minigun_shoot
 snd_shoot_start1			= weapons\wpn_minigun_shoot
 snd_shoot_start2			= weapons\wpn_minigun_shoot
@@ -145,7 +146,17 @@ inv_name_short          = st_stationary_mgun_dshk
 ; Для 12,7х108 используем игровой профиль крупнокалиберного патрона из пака.
 ammo_class              = mp_ammo_50_bmg_explosive
 rpm                     = 600
-hit_power               = 1.15
+hit_power               = 1
+snd_shoot_start			= weapons\wpn_dshk_shoot
+snd_shoot_start1		= weapons\wpn_dshk_shoot
+snd_shoot_start2		= weapons\wpn_dshk_shoot
+snd_shoot_loop			= weapons\wpn_dshk_loop
+
+light_range				= 10
+
+tracer_width		 	= 0.15
+tracer_trail_scale	 	= 0.25
+tracer_start_length	 	= 3
 
 [stationary_mgun_browning_m2]:stationary_mgun
 $spawn                  = "weapons\stationary_mgun_browning_m2"
@@ -154,9 +165,15 @@ inv_name                = st_stationary_mgun_browning_m2
 inv_name_short          = st_stationary_mgun_browning_m2
 ammo_class              = mp_ammo_50_bmg_explosive
 rpm                     = 500
-hit_power               = 1.25
+hit_power               = 1
 snd_shoot_start				= weapons\wpn_browning_m2\wpn_browning_m2_shoot_1
 snd_shoot_start1			= weapons\wpn_browning_m2\wpn_browning_m2_shoot_1
 snd_shoot_start2			= weapons\wpn_browning_m2\wpn_browning_m2_shoot_1
 snd_shoot_loop				= weapons\wpn_browning_m2\wpn_browning_m2_loop
+
+light_range				= 10
+
+tracer_width		 	= 0.15
+tracer_trail_scale	 	= 0.25
+tracer_start_length	 	= 3
 ; -UDP
