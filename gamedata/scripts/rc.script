@@ -1022,6 +1022,32 @@ function cl_spawn(section, pos, lvid, gvid, npc_id, count)
 	cl_send(RC_SPAWN, {section = section, pos = pos, lvid = lvid, gvid = gvid, npc_id = npc_id, count = count})
 end
 
+-- +UDP Поворот предметов в мире без изменения формата общей команды спавна
+RC_SPAWN_WORLD_ITEMS = register{
+	name = "SPAWN_WORLD_ITEMS",
+	args = {
+		{ name = "section", type = "stringZ" },
+		{ name = "pos", type = "vec3" },
+		{ name = "lvid", type = "u32" },
+		{ name = "gvid", type = "u32" },
+		{ name = "count", type = "u16" },
+		{ name = "yaw", type = "float" },
+	},
+	sv_handler = function(args)
+		for i = 1, args.count do
+			local sobj = utils.alife_create(args.section, args.pos, args.lvid, args.gvid)
+			if sobj then
+				local angle = sobj.angle
+				sobj.angle = vector():set(angle.x, args.yaw, angle.z)
+			end
+		end
+	end,
+}
+function cl_spawn_world_items(section, pos, lvid, gvid, count, yaw)
+	cl_send(RC_SPAWN_WORLD_ITEMS, {section = section, pos = pos, lvid = lvid, gvid = gvid, count = count, yaw = yaw})
+end
+-- -UDP
+
 RC_SPAWN_AMMO = register{
 	name = "SPAWN_AMMO",
 	args = {

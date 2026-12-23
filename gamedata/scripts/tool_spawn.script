@@ -980,6 +980,21 @@ function spawn:SpawnItems(section, number, npc_id, pos, lvid, gvid)
 	-- 		alife():create(section, pos, lvid, gvid, npc_id)
 	-- 	end
 	-- end
+	-- +UDP При спавне в мире направляем предметы по горизонтали вдоль взгляда игрока
+	if not npc_id then
+		local camera = device()
+		local dir = camera.cam_dir
+		local x, z = dir.x, dir.z -- +UDP было -dir.x, -dir.z
+		if x*x + z*z < 1e-8 then
+			-- При взгляде строго вверх или вниз берём горизонтальное направление по правой оси камеры.
+			local right = camera.cam_right
+			x, z = -right.z, right.x -- +UDP было right.z, -right.x
+		end
+		local yaw = vector():set(x, 0, z):getH()
+		rc.cl_spawn_world_items(section, pos, lvid, gvid, number, yaw)
+		return
+	end
+	-- -UDP
 	rc.cl_spawn(section, pos, lvid, gvid, npc_id, number)
 	-- -UP
 end
