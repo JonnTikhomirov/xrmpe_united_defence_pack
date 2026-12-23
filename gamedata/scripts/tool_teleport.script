@@ -387,6 +387,10 @@ end
 
 -- открытие и инициализаци€ раздела
 function teleport:OnTabChange()
+	-- +UDP ѕосле возрождени€ у нового персонажа своЄ состо€ние бессмерти€
+	local st = db.storage[LocalActor()]
+	self.checkbox_invulnerable:SetCheck(st ~= nil and st.tool_invulnerable == true)
+	-- -UDP
 	--to_log(sModule..":> OnTabChange start")
 	self.location_list:Show(true)
 	-- первый элемент (телепорт) добавл€ем и далее выбираем по умолчанию
@@ -773,7 +777,26 @@ end
 
 function teleport:OnCheckInvulnerable()
 	local set = self.checkbox_invulnerable:GetCheck()
-	rc.cl_set_invulnerable(LocalActor(), set)
+	-- +UDP ѕоказываем подтверждЄнное сервером состо€ние только дл€ того же персонажа
+	-- rc.cl_set_invulnerable(LocalActor(), set)
+	local id = LocalActor()
+	local st = db.storage[id]
+	local actor = db.mp_actors[id]
+	if not st or not actor or not actor:alive() then
+		self.checkbox_invulnerable:SetCheck(false)
+		return
+	end
+
+	self.checkbox_invulnerable:SetCheck(st.tool_invulnerable == true)
+	rc.cl_set_invulnerable(id, set, function(ok, values)
+		if not ok or LocalActor() ~= id or db.storage[id] ~= st then return end
+		-- Ќа хосте режим уже переключил серверный обработчик.
+		if not OnServer() and st.binder then
+			st.binder:set_tool_invulnerable(values.value)
+		end
+		self.checkbox_invulnerable:SetCheck(st.tool_invulnerable == true)
+	end)
+	-- -UDP
 end
 -- -UDP
 

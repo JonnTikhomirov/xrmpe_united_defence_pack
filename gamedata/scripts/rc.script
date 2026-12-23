@@ -1073,20 +1073,37 @@ RC_SET_INVULNERABLE = register {
 		{ name = "id", type = "u16" },
 		{ name = "value", type = "bool" }
 	},
+	-- +UDP Подтверждаем состояние бессмертия живого игрока
+	-- sv_handler = function(args)
+	-- 	if not args.id or args.id == "" then
+	-- 		to_log("RC_SET_INVULNERABLE id not set")
+	-- 		return
+	-- 	end
+	-- 	if args.value == nil then
+	-- 		args.value = false
+	-- 	end
+	-- 	local npc = level.object_by_id(args.id)
+	-- 	if npc then
+	-- 		npc:invulnerable(args.value)
+	-- 	end
+	-- end
+	ret = { { name = "value", type = "bool" } },
 	sv_handler = function(args)
-		if not args.id or args.id == "" then
-			to_log("RC_SET_INVULNERABLE id not set")
-			return
+		local actor = db.mp_actors[args.id]
+		local st = db.storage[args.id]
+		if not actor or not actor:alive() or not st or not st.binder then
+			return false
 		end
-		if args.value == nil then
-			args.value = false
-		end
-		local npc = level.object_by_id(args.id)
-		if npc then
-			npc:invulnerable(args.value)
-		end
+		return st.binder:set_tool_invulnerable(args.value)
 	end
+	-- -UDP
 }
-function cl_set_invulnerable(id, value)
+-- +UDP The Tool получает подтверждение сервера, сохраняем и вызов без ответа
+-- function cl_set_invulnerable(id, value)
+function cl_set_invulnerable(id, value, callback)
+	if callback then
+		return cl_call(RC_SET_INVULNERABLE, {id = id, value = value}, callback)
+	end
 	cl_send(RC_SET_INVULNERABLE, {id = id, value = value})
 end
+-- -UDP

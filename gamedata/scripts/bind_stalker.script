@@ -70,6 +70,7 @@ function mp_actor_binder:net_spawn(data)
 				 
 	db.add_obj(self.object)
 	db.add_mp_actor(self.object)
+	self.st.binder = self -- +UDP Сервер управляет режимом, локальный клиент поддерживает спринт после ответа RC
 
 	-- +UDP Снимок привязан к конкретному персонажу, включая оставшийся после возрождения труп
 	if OnServer() and GameType() == game_cl.game_id_df then
@@ -129,6 +130,55 @@ function mp_actor_binder:reinit()
 	self.object:set_callback(callback.use_object, self.use_inventory_item, self)
 
 end
+
+-- +UDP Бессмертие в The Tool действует только для текущего персонажа
+-- set_actor_cant_die при смертельном попадании удаляет раны до обновления следов крови.
+-- Движок суммирует изменение здоровья с уроном и ограничивает итог максимумом.
+local tool_health_reserve = 100 -- урон осколка в weapons.ltx
+
+function mp_actor_binder:set_tool_invulnerable(enabled)
+	if not enabled then
+		self.st.tool_invulnerable = false
+		return false
+	end
+	if self.st.tool_invulnerable then return true end
+
+	self.st.tool_invulnerable = true
+	if self:invulnerable_fastcall(true) then return false end
+	-- При быстром выключении и включении прежний вызов ещё может быть зарегистрирован.
+	if not self.tool_fastcall_active then
+		self.object:set_fastcall(self.invulnerable_fastcall, self)
+		self.tool_fastcall_active = true
+	end
+	return true
+end
+
+function mp_actor_binder:invulnerable_fastcall(on_enable)
+	local actor = self.st.tool_invulnerable and self.object
+	local server = OnServer()
+	if not actor or db.storage[actor:id()] ~= self.st or not actor:alive()
+		or (not server and LocalActor() ~= actor:id()) then
+		self.st.tool_invulnerable = false
+		self.tool_fastcall_active = false
+		return true
+	end
+
+	-- Спринт рассчитывается и на клиенте. Хост обновляет показатели один раз.
+	actor.power = 1
+	if server then
+		-- Сразу лечим персонажа. Запас на входящий урон добавляем только при обновлении.
+		local heal = actor:max_health() - actor.health
+		if not on_enable then heal = heal + tool_health_reserve end
+		if heal > 0 then actor.health = heal end
+		actor.psy_health = 1
+		if actor.radiation > 0 then actor.radiation = -1 end
+		if actor.bleeding > 0 then actor.bleeding = 1 end
+		local satiety = actor.satiety
+		if satiety and satiety < 1 then actor.satiety = 1 - satiety end
+	end
+	return false
+end
+-- -UDP
 
 function mp_actor_binder:task_callback(_task, _state)
 	if GameType() == game_cl.game_id_coop then
@@ -398,6 +448,12 @@ function mp_actor_binder:update(delta)
 end
 
 function mp_actor_binder:net_destroy()
+	-- +UDP Останавливаем восстановление здоровья до удаления персонажа
+	if self.st and self.st.binder == self then
+		self:set_tool_invulnerable(false)
+		self.st.binder = nil
+	end
+	-- -UDP
 	-- +UDP До удаления трупа вещи остаются в нём
 	if self.backpack_items then
 		df_player_loot.queue(self.object, self.backpack_items)
