@@ -2,6 +2,7 @@
 
 -- кладет предмет в ящики как лут обороны
 function df_loot(actor, npc, p)
+	if not OnServer() then return end -- +UDP Припасы раздаёт сервер
 	
 	local item = p[1]
 	local count = p[2] or 1
@@ -33,7 +34,25 @@ function df_loot(actor, npc, p)
 		count = count * (get_players_count() - 1)
 	end
 	
-	boxes_id = treasure_manager.get_treasure_manager().inventory_boxes_id
+	-- +UDP Как в движке, исключаем ящики с секцией [dont_spawn_df_loot] в custom_data
+	-- boxes_id = treasure_manager.get_treasure_manager().inventory_boxes_id
+	local boxes_id = {}
+	local registered = treasure_manager.get_treasure_manager().inventory_boxes_id
+	local sim = alife()
+	for i = #registered, 1, -1 do
+		local id = registered[i]
+		local box = sim:object(id)
+		if not box or box:clsid() ~= clsid.inventory_box_s then
+			-- После удаления ящика движок может выдать его ID другому объекту.
+			table.remove(registered, i)
+		else
+			local ini = box:spawn_ini()
+			if not ini or not ini:section_exist("dont_spawn_df_loot") then
+				table.insert(boxes_id, id)
+			end
+		end
+	end
+	-- -UDP
 
 	if #boxes_id == 0 then
 		return

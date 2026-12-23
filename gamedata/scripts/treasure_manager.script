@@ -238,10 +238,10 @@ function CTreasureManager:fill(se_obj, treasure_id)
 end
 
 function CTreasureManager:register_item(se_obj)
-	-- +UDP Рюкзаки игроков не участвуют в раздаче припасов по ящикам обороны
-	if se_obj:section_name() == "df_player_backpack" then
-		return false
-	end
+	-- +UDP Исключения по секции [dont_spawn_df_loot] учитывает xr_effects.df_loot при раздаче
+	-- if se_obj:section_name() == "df_player_backpack" then
+	-- 	return false
+	-- end
 	-- -UDP
 	-- +UP
 	-- local spawn_ini = se_obj:spawn_ini()
@@ -258,9 +258,12 @@ function CTreasureManager:register_item(se_obj)
 	-- 		end
 	-- 	end-- +UP
 	-- end
-	if se_obj:clsid() == clsid.inventory_box_s and self.inventory_boxes_id[se_obj.id] == nil then
+	-- +UDP Проверяем наличие ID среди значений списка ящиков
+	-- if se_obj:clsid() == clsid.inventory_box_s and self.inventory_boxes_id[se_obj.id] == nil then
+	if se_obj:clsid() == clsid.inventory_box_s and not table_has_value(self.inventory_boxes_id, se_obj.id) then
 		table.insert(self.inventory_boxes_id, se_obj.id)
 	end
+	-- -UDP
 	return false
 	-- -UP
 end
