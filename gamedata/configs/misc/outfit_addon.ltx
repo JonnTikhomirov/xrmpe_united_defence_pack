@@ -7,7 +7,7 @@ visual                       = dynamics\outfit\brown_coat_outfit
 actor_visual                 = actors\stalker_mp\df_bandit_3.ogf
 player_hud_section           = actor_hud_01
 
-cost                         = 1500;500;+UP
+cost                         = 1500;500;+UDP
 ef_equipment_type            = 3
 
 inv_name                     = brown_coat_outfit_name
@@ -20,8 +20,8 @@ inv_grid_x                   = 28
 inv_grid_y                   = 33
 
 artefact_count               = 1
-bones_koeff_protection       = brown_coat_outfit_damage;actor_armor_absent; +UP
-hit_fraction_actor           = 0.7;0.75; +UP
+bones_koeff_protection       = brown_coat_outfit_damage;actor_armor_absent; +UDP
+hit_fraction_actor           = 0.7;0.75; +UDP
 power_loss                   = 0.5
 
 burn_protection              = 0.025
@@ -35,8 +35,8 @@ wound_protection             = 0.1
 
 immunities_sect              = sect_brown_coat_outfit_immunities
 
-[brown_coat_outfit_damage]:actor_head_damage_absent;+UP
-default = 1.0, 0.15;+UP
+[brown_coat_outfit_damage]:actor_head_damage_absent;+UDP
+default = 1.0, 0.15;+UDP
 
 [sect_brown_coat_outfit_immunities]
 burn_immunity                = 0.05 ;коэффициенты иммунитета самого костюма
@@ -54,9 +54,9 @@ $spawn                       = "outfit\monolith_exo_outfit"
 visual                       = dynamics\outfit\monolith_exo_outfit
 actor_visual                 = actors\stalker_mp\df_monolith_exo.ogf
 
-inv_name                     = monolith_exo_outfit_name; +UP
-inv_name_short               = monolith_exo_outfit_name; +UP
-description                  = monolith_exo_outfit_description; +UP
+inv_name                     = monolith_exo_outfit_name; +UDP
+inv_name_short               = monolith_exo_outfit_name; +UDP
+description                  = monolith_exo_outfit_description; +UDP
 
 inv_grid_x                   = 24
 inv_grid_y                   = 32
@@ -67,11 +67,11 @@ sprint_allowed               = true
 
 radiation_protection         = 0.014
 telepatic_protection         = 0.03
-hit_fraction_actor           = 0.11; +UP
-bones_koeff_protection 		 = monolith_exo_outfit_damage; +UP
+hit_fraction_actor           = 0.11; +UDP
+bones_koeff_protection 		 = monolith_exo_outfit_damage; +UDP
 
-[monolith_exo_outfit_damage]:actor_head_damage_battle;+UP
-default = 1.0, 0.65;+UP
+[monolith_exo_outfit_damage]:actor_head_damage_battle;+UDP
+default = 1.0, 0.65;+UDP
 
 ;---------------------------------------------------------------------------------------------
 ;    КОСТЮМ МОНОЛИТА
@@ -80,9 +80,9 @@ default = 1.0, 0.65;+UP
 $spawn                       = "outfit\monolith_outfit"
 visual                       = dynamics\outfit\monolith_outfit
 actor_visual                 = actors\stalker_mp\df_monolith_2.ogf
-player_hud_section           = actor_hud_14; +UP
+player_hud_section           = actor_hud_14; +UDP
 
-cost                         = 4000;+UP
+cost                         = 4000;+UDP
 inv_name                     = monolith_outfit_name
 inv_name_short               = monolith_outfit_name
 description                  = monolith_outfit_description
@@ -92,11 +92,11 @@ inv_grid_y                   = 32
 radiation_protection         = 0.009
 telepatic_protection         = 0.03
 
-hit_fraction_actor           = 0.4; +UP
-bones_koeff_protection 		 = monolith_outfit_damage; +UP
+hit_fraction_actor           = 0.4; +UDP
+bones_koeff_protection 		 = monolith_outfit_damage; +UDP
 
-[monolith_outfit_damage]:actor_head_damage_absent;+UP
-default = 1.0, 0.33;+UP
+[monolith_outfit_damage]:actor_head_damage_absent;+UDP
+default = 1.0, 0.33;+UDP
 
 ;---------------------------------------------------------------------------------------------
 ;    НАУЧНЫЙ КОСТЮМ МОНОЛИТА
@@ -105,19 +105,19 @@ default = 1.0, 0.33;+UP
 $spawn                       = "outfit\monolith_scientific_outfit"
 visual                       = dynamics\outfit\monolith_scientific_outfit
 actor_visual                 = actors\stalker_mp\df_monolith_sci.ogf
-player_hud_section           = actor_hud_07_monolith; +UP
+player_hud_section           = actor_hud_07_monolith; +UDP
 
 inv_grid_x                   = 12
 inv_grid_y                   = 32
 
-cost = 8500; +UP
+cost = 8500; +UDP
 
-hit_fraction_actor           = 0.25; +UP
-bones_koeff_protection 		 = monolith_scientific_outfit_damage; +UP
+hit_fraction_actor           = 0.25; +UDP
+bones_koeff_protection 		 = monolith_scientific_outfit_damage; +UDP
 nightvision_sect	= effector_nightvision_1; +UDP
 
-[monolith_scientific_outfit_damage]:actor_head_damage_protective;+UP
-default = 1.0, 0.45;+UP
+[monolith_scientific_outfit_damage]:actor_head_damage_protective;+UDP
+default = 1.0, 0.45;+UDP
 
 ;---------------------------------------------------------------------------------------------
 ;    СРЕДНИЙ КОСТЮМ БАНДИТА
@@ -130,7 +130,7 @@ visual                       = dynamics\outfit\bandit_mid_outfit
 actor_visual                 = actors\stalker_mp\df_bandit_2.ogf
 player_hud_section           = actor_hud_14 ; temp - dolg hands
 
-cost                         = 5000;1000; +UP
+cost                         = 5000;1000; +UDP
 ef_equipment_type            = 3
 
 inv_name                     = bandit_mid_outfit_name
@@ -145,8 +145,8 @@ inv_grid_y                   = 29
 additional_inventory_weight  = 5
 additional_inventory_weight2 = 5
 artefact_count               = 1
-bones_koeff_protection       = bandit_mid_outfit_damage;actor_armor_light; +UP
-hit_fraction_actor           = 0.34;0.6; +UP
+bones_koeff_protection       = bandit_mid_outfit_damage;actor_armor_light; +UDP
+hit_fraction_actor           = 0.34;0.6; +UDP
 power_loss                   = 0.5
 
 burn_protection              = 0.02
@@ -160,8 +160,8 @@ wound_protection             = 0.15
 
 immunities_sect              = sect_bandit_mid_outfit_immunities
 
-[bandit_mid_outfit_damage]:actor_head_damage_absent;+UP
-default = 1.0, 0.36;+UP
+[bandit_mid_outfit_damage]:actor_head_damage_absent;+UDP
+default = 1.0, 0.36;+UDP
 
 [sect_bandit_mid_outfit_immunities]
 burn_immunity                = 0.03 ;коэффициенты иммунитета самого костюма
@@ -185,7 +185,7 @@ visual                       = dynamics\outfit\bandit_heavy_outfit
 actor_visual                 = actors\stalker_mp\df_bandit_5.ogf
 player_hud_section           = actor_hud_14 ; temp - dolg hands
 
-cost                         = 14000;1000; +UP
+cost                         = 14000;1000; +UDP
 ef_equipment_type            = 3
 
 inv_name                     = bandit_heavy_outfit_name
@@ -200,9 +200,9 @@ inv_grid_y                   = 29
 additional_inventory_weight  = 10
 additional_inventory_weight2 = 10
 artefact_count               = 1
-bones_koeff_protection       = bandit_heavy_outfit_damage;actor_armor_heavy_hardhat; +UP
+bones_koeff_protection       = bandit_heavy_outfit_damage;actor_armor_heavy_hardhat; +UDP
 helmet_avaliable             = false
-hit_fraction_actor           = 0.16;0.45; +UP
+hit_fraction_actor           = 0.16;0.45; +UDP
 nightvision_sect             = effector_nightvision_2
 power_loss                   = 0.55
 
@@ -217,9 +217,10 @@ wound_protection             = 0.25
 
 immunities_sect              = sect_bandit_heavy_outfit_immunities
 nightvision_sect	= effector_nightvision_2; +UDP
+use_voicechat_filter = true; +UDP
 
-[bandit_heavy_outfit_damage]:actor_head_damage_tactic;+UP
-default = 1.0, 0.59;+UP
+[bandit_heavy_outfit_damage]:actor_head_damage_tactic;+UDP
+default = 1.0, 0.59;+UDP
 
 [sect_bandit_heavy_outfit_immunities]
 burn_immunity                = 0.03 ;коэффициенты иммунитета самого костюма
@@ -243,7 +244,7 @@ visual                       = dynamics\outfit\cs_uber_outfit
 actor_visual                 = actors\stalker_mp\df_nebo_4.ogf
 player_hud_section           = actor_hud_04
 
-cost                         = 16000;100000; +UP
+cost                         = 16000;100000; +UDP
 ef_equipment_type            = 5
 
 inv_name                     = csky_uber_outfit_name
@@ -258,9 +259,9 @@ inv_grid_y                   = 32
 additional_inventory_weight  = 10
 additional_inventory_weight2 = 10
 artefact_count               = 1
-bones_koeff_protection       = cs_uber_outfit_damage;actor_armor_exo; +UP
+bones_koeff_protection       = cs_uber_outfit_damage;actor_armor_exo; +UDP
 helmet_avaliable             = false
-hit_fraction_actor           = 0.13;0.4; +UP
+hit_fraction_actor           = 0.13;0.4; +UDP
 nightvision_sect             = effector_nightvision_3;2;+UDP
 power_loss                   = 0.6
 
@@ -275,8 +276,10 @@ wound_protection             = 0.35
 
 immunities_sect              = sect_cs_uber_outfit_immunities
 
-[cs_uber_outfit_damage]:actor_head_damage_battle;+UP
-default = 1.0, 0.63;+UP
+use_voicechat_filter = true;+UDP
+
+[cs_uber_outfit_damage]:actor_head_damage_battle;+UDP
+default = 1.0, 0.63;+UDP
 
 [sect_cs_uber_outfit_immunities]
 burn_immunity                = 0.03 ;коэффициенты иммунитета самого костюма
@@ -289,12 +292,12 @@ chemical_burn_immunity       = 0.03
 explosion_immunity           = 0.05
 fire_wound_immunity          = 0.01
 
-; +UP
+; +UDP
 [ecolog_green_outfit]:ecolog_outfit
 $spawn 			= "outfit\ecolog_green_outfit"
 visual          = dynamics\outfit\ecolog_outfit_green
 actor_visual	= actors\stalker_mp\stalker_ecolog_military.ogf
-player_hud_section = actor_hud_18
+player_hud_section = actor_hud_19
 
 inv_name                      = ecolog_green_outfit_name
 inv_name_short                = ecolog_green_outfit_name

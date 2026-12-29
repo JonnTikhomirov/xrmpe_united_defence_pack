@@ -44,7 +44,7 @@ $spawn                = "respawn\df_default_monolith_1"
 
 [df_default_monolith_2]:monolith_normal;stalker; +UP
 $spawn                = "respawn\df_default_monolith_2"
-; character_profile     = sim_default_monolith_2; +UP
+; character_profile     = df_default_monolith_2; +UDP
 ; spec_rank			  = experienced; +UP
 ; community 			  = monolith; +UP
 
@@ -59,6 +59,14 @@ $spawn                = "respawn\df_default_monolith_4"
 ; character_profile     = df_default_monolith_4; +UP
 ; spec_rank = master; +UP
 ; community = monolith; +UP
+
+[df_default_monolith_boss]:monolith_master;stalker; +UP
+$spawn                = "respawn\df_default_monolith_boss"
+character_profile     = df_default_monolith_boss
+script_binding  	= bind_npc_boss.bind
+;spec_rank = master;+UDP
+;community = monolith;+UDP
+immunities_sect					= stalker_immunities_strong
 
 ;***** df bandit *****
 [df_default_bandit_0]:bandit_weak;stalker; +UP
@@ -146,3 +154,33 @@ $spawn                = "respawn\df_default_zombied_4"
 ; character_profile     = df_default_zombied_4; +UP
 ; spec_rank = novice; +UP
 ; community = zombied; +UP
+
+[df_default_stalker_0]:stalker_weak;stalker; +UDP
+$spawn                     = "respawn\df_default_stalker_0"
+;character_profile     = df_default_stalker_0; +UDP
+;spec_rank = novice
+;community = stalker; +UDP
+
+[df_default_stalker_1]:stalker_normal;stalker; +UDP
+$spawn                     = "respawn\df_default_stalker_1"
+; character_profile     = df_default_stalker_1; +UDP
+; spec_rank = regular; +UDP
+; community = stalker; +UDP
+
+[df_default_stalker_2]:stalker_normal;stalker; +UDP
+$spawn                     = "respawn\df_default_stalker_2"
+; character_profile     = df_default_stalker_2; +UDP
+; spec_rank = experienced; +UDP
+; community = stalker; +UDP
+
+[df_default_stalker_3]:stalker_veteran;stalker; +UDP
+$spawn                     = "respawn\df_default_stalker_3"
+; character_profile     = df_default_stalker_3; +UDP
+; spec_rank = veteran; +UDP
+; community = stalker; +UDP
+
+[df_default_stalker_4]:stalker_master;stalker; +UDP
+$spawn                     = "respawn\df_default_stalker_4"
+; character_profile     = df_default_stalker_4; +UDP
+; spec_rank = master; +UDP
+; community = stalker; +UDP

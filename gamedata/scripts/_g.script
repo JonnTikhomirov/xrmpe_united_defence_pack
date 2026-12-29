@@ -42,7 +42,7 @@ GM_SCRIPT_UPDATE_SQUAD = 3
 GM_SCRIPT_SPAWN_ENTITY = 4
 GM_SCRIPT_UPDATE_LOGIC = 5
 GM_SCRIPT_PSTOR_STORE = 6
-GM_SCRIPT_CHANGE_TASK_MAP_LOCATION = 7
+GM_SCRIPT_CHANGE_TASK_MAP_LOCATION = 7 -- to be reused
 GM_SCRIPT_STOP_SND_BY_ID = 8
 GM_SCRIPT_SWITCH_TO_SECTION = 9
 GM_SCRIPT_SKIP_CUTSCENE = 10
@@ -51,7 +51,7 @@ GM_SCRIPT_ANIM_OBJECT = 12
 GM_SCRIPT_COLLECT_STORY_FLAGS = 13
 GM_SCRIPT_SLEEP = 14
 GM_SCRIPT_UPDATE_STATISTIC = 15
-GM_SCRIPT_REMOVE_TASK_MAP_LOCATIONS = 16
+GM_SCRIPT_REMOVE_TASK_MAP_LOCATIONS = 16 -- to be reused
 GM_SCRIPT_SAVE_VOICE_DIALOG = 17
 
 GM_SCRIPT_ADDON_EVENTS = 100
@@ -1069,7 +1069,7 @@ function get_object_squad(object)
 	else
 		obj_id = object.id
 	end
-	if OnServer then
+	if OnServer() then
 		local se_obj = alife():object(obj_id)
 		if se_obj and se_obj.group_id ~= 65535 then
 			return alife():object(se_obj.group_id)

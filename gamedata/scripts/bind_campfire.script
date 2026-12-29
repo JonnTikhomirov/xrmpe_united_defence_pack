@@ -215,13 +215,14 @@ function campfire_button_binder:use_callback(obj, who)
 
 		if OnServer() then
 			local packet = net_packet()
-			u_EventGen(packet, 124, self.object:id()) --GE_BUTTON_CHANGE_STATE
+			u_EventGen(packet, 124, self.object:id()) -- GE_OBJECT_CHANGE_STATE
+			packet:w_u16(who and who:id() or 0)
 			u_EventSend(packet)
 
 			self:set_state(false)
 
 		elseif not self.stop_time or self.stop_time - time_global() > 1000 then -- что бы не шипел когда тухнет сам
-			-- только когда сервер выдал GE_BUTTON_CHANGE_STATE
+			-- только когда сервер выдал GE_OBJECT_CHANGE_STATE
 			if not self.turn_off_snd then
 				self.turn_off_snd = sound_object(self.turn_off_snd_path)
 			end
@@ -241,14 +242,15 @@ function campfire_button_binder:use_callback(obj, who)
 				self:set_state(true)
 
 				local packet = net_packet()
-				u_EventGen(packet, 124, self.object:id()) --GE_BUTTON_CHANGE_STATE
+				u_EventGen(packet, 124, self.object:id()) -- GE_OBJECT_CHANGE_STATE
+				packet:w_u16(who and who:id() or 0)
 				u_EventSend(packet)
 
 				if ingition then
 					alife():release(alife():object(ingition:id()), true)
 				end
 			end
-		else -- только когда сервер выдал GE_BUTTON_CHANGE_STATE
+		else -- только когда сервер выдал GE_OBJECT_CHANGE_STATE
 			self:turn_on()
 
 			if not self.turn_on_snd then

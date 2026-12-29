@@ -30,7 +30,6 @@ function mp_actor_binder:__init (obj) super(obj)
 	self.deimos_intensity = nil
 	self.loaded_active_slot = 3
 	self.loaded_slot_applied = false
-	self.weather_manager = level_weathers.get_weather_manager()														
 	self.surge_manager = surge_manager.get_surge_manager()
 end
 
@@ -58,7 +57,6 @@ end
 
 function mp_actor_binder:net_spawn(data)
 --	printf("actor net spawn")
-	level.show_indicators()
 	self.bCheckStart = true
 	self.weapon_hide = false -- спрятано или нет оружие при разговоре.
 	self.weapon_hide_in_dialog = false
@@ -90,12 +88,6 @@ function mp_actor_binder:net_spawn(data)
 	self.primary_objects_filled = false
 	self.loaded = true
 
-	if data.story_id ~= "" then
-		local previous_sid = get_object_story_id(self.object:id())
-		if previous_sid == nil or previous_sid ~= data.story_id then
-			add_story_object(self.object:id(), data.story_id)
-		end
-	end
 	
 	-- + UP
 	if OnServer() then
@@ -181,23 +173,15 @@ end
 -- -UDP
 
 function mp_actor_binder:task_callback(_task, _state)
-	if GameType() == game_cl.game_id_coop then
-		if _state ~= task.fail then
-			if not _task:is_silent_notify() then
-				if _state == task.completed then
-					news_manager.send_task(db.actor, "complete", _task)
-				else
-					news_manager.send_task(db.actor, "new", _task)
-				end
-			end
-		end
-		
-		task_manager.task_callback(_task, _state)
-		
-		if _task:is_silent_notify() and _state == _task:get_target_state() then
-			_task:set_silent_notify(false)
+	if _state ~= task.fail then
+		if _state == task.completed then
+			news_manager.send_task(db.actor, "complete", _task)
+		else
+			news_manager.send_task(db.actor, "new", _task)
 		end
 	end
+
+	task_manager.task_callback(_task, _state)
 end
 
 function mp_actor_binder:on_item_take(obj)
@@ -1100,6 +1084,10 @@ function bind_stalker_cl:net_spawn(data)
 	db.add_obj(self.object)
 	self.object:set_callback(callback.death, bind_stalker_cl.death_callback, self)
 	self.object:set_callback(callback.hit, bind_stalker_cl.hit_callback, self)													   
+	if not self.object:alive() then
+		self.object:death_sound_enabled(false)
+		return true
+	end
 
 	if character_community(self.object) ~= "monster" then
 		sound_theme.init_npc_sound(self.object)

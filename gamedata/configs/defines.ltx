@@ -124,6 +124,73 @@ chemical_burn_immunity	= 0.0
 explosion_immunity		= 0.0
 fire_wound_immunity		= 0.0
 
+[hud_safemode_pistol]
+use_safemode_anims = true
+
+;Безопасное положение оружия//////////////////////////////////////////////////
+anm_idle_root_safemode                    = pistol_safemode_idle
+anm_idle_root_moving_safemode             = pistol_safemode_walk
+anm_idle_root_moving_slow_safemode        = pistol_safemode_walk_slow
+anm_idle_root_moving_crouch_safemode      = pistol_safemode_walk_slow_down
+anm_idle_root_moving_crouch_slow_safemode = pistol_safemode_walk_slow_super
+anm_idle_root_sprint_start_safemode       = pistol_safemode_sprint_start
+anm_idle_root_sprint_safemode             = pistol_safemode_sprint
+anm_idle_root_sprint_end_safemode         = pistol_safemode_sprint_stop
+anm_hide_root_safemode                    = pistol_safemode_hide
+anm_show_root_safemode                    = pistol_safemode_draw
+anm_in_root_safemode                      = pistol_safemode_in
+anm_out_root_safemode                     = pistol_safemode_out
+
+[hud_safemode_rifle]
+use_safemode_anims = true
+
+;Безопасное положение оружия//////////////////////////////////////////////////
+anm_idle_root_safemode                    = rifle_safemode_idle
+anm_idle_root_moving_safemode             = rifle_safemode_walk
+anm_idle_root_moving_slow_safemode        = rifle_safemode_walk_slow
+anm_idle_root_moving_crouch_safemode      = rifle_safemode_walk_slow_down
+anm_idle_root_moving_crouch_slow_safemode = rifle_safemode_walk_slow_super
+anm_idle_root_sprint_start_safemode       = rifle_safemode_sprint_start
+anm_idle_root_sprint_safemode             = rifle_safemode_sprint
+anm_idle_root_sprint_end_safemode         = rifle_safemode_sprint_stop
+anm_hide_root_safemode                    = rifle_safemode_hide
+anm_show_root_safemode                    = rifle_safemode_draw
+anm_in_root_safemode                      = rifle_safemode_in
+anm_out_root_safemode                     = rifle_safemode_out
+
+[hud_safemode_rifle_lower]
+use_safemode_anims = true
+
+;Безопасное положение оружия//////////////////////////////////////////////////
+anm_idle_root_safemode                    = rifle_lower_safemode_idle
+anm_idle_root_moving_safemode             = rifle_lower_safemode_walk
+anm_idle_root_moving_slow_safemode        = rifle_lower_safemode_walk_slow
+anm_idle_root_moving_crouch_safemode      = rifle_lower_safemode_walk_slow_down
+anm_idle_root_moving_crouch_slow_safemode = rifle_lower_safemode_walk_slow_super
+anm_idle_root_sprint_start_safemode       = rifle_lower_safemode_sprint_start
+anm_idle_root_sprint_safemode             = rifle_lower_safemode_sprint
+anm_idle_root_sprint_end_safemode         = rifle_lower_safemode_sprint_stop
+anm_hide_root_safemode                    = rifle_lower_safemode_hide
+anm_show_root_safemode                    = rifle_lower_safemode_draw
+anm_in_root_safemode                      = rifle_lower_safemode_in
+anm_out_root_safemode                     = rifle_lower_safemode_out
+
+[hud_safemode_rifle_upper]
+use_safemode_anims = true
+
+;Безопасное положение оружия//////////////////////////////////////////////////
+anm_idle_root_safemode                    = rifle_upper_safemode_idle
+anm_idle_root_moving_safemode             = rifle_upper_safemode_walk
+anm_idle_root_moving_slow_safemode        = rifle_upper_safemode_walk_slow
+anm_idle_root_moving_crouch_safemode      = rifle_upper_safemode_walk_slow_down
+anm_idle_root_moving_crouch_slow_safemode = rifle_upper_safemode_walk_slow_super
+anm_idle_root_sprint_start_safemode       = rifle_upper_safemode_sprint_start
+anm_idle_root_sprint_safemode             = rifle_upper_safemode_sprint
+anm_idle_root_sprint_end_safemode         = rifle_upper_safemode_sprint_stop
+anm_hide_root_safemode                    = rifle_upper_safemode_hide
+anm_show_root_safemode                    = rifle_upper_safemode_draw
+anm_in_root_safemode                      = rifle_upper_safemode_in
+anm_out_root_safemode                     = rifle_upper_safemode_out
 
 [identity_immunities]
 immunities_sect				= sect_identity_immunities
@@ -173,7 +240,7 @@ wanm_idle_jammed = idle_jammed
 wanm_reload = reload
 wanm_reload_half = reload_half
 wanm_reload_crouch = reload_crouch
-wanm_reload_half_crouch = reload_half_crouch
+wanm_reload_half_crouch = reload_crouch_half
 
 wanm_reload_gl = reload_gl
 wanm_reload_gl_crouch = reload_gl

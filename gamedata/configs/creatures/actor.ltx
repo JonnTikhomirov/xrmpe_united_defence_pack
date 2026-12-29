@@ -419,8 +419,8 @@ visual         			= dynamics\weapons\wpn_hand\wpn_hand_05
 visual         			= dynamics\weapons\wpn_hand\wpn_hand_06
 [actor_hud_07]:actor_hud ; scientific outfit
 visual         			= dynamics\weapons\wpn_hand\wpn_hand_07
-[actor_hud_07_monolith]:actor_hud ; monolith sci outfit; +UP
-visual         			= dynamics\weapons\wpn_hand\wpn_hand_07_monolith; +UP
+[actor_hud_07_monolith]:actor_hud ; monolith sci outfit; +UDP
+visual         			= dynamics\weapons\wpn_hand\wpn_hand_07_monolith; +UDP
 [actor_hud_08]:actor_hud ; specops outfit
 visual         			= dynamics\weapons\wpn_hand\wpn_hand_08
 [actor_hud_09]:actor_hud ; svoboda mid outfit
@@ -439,16 +439,45 @@ visual         			= dynamics\weapons\wpn_hand\wpn_hand_14
 visual         			= dynamics\weapons\wpn_hand\wpn_hand_15
 [actor_hud_16]:actor_hud ; white novice outfit
 visual         			= dynamics\weapons\wpn_hand\wpn_hand_16
-[actor_hud_17]:actor_hud ; ecolog outfit
+[actor_hud_17]:actor_hud ; monolith outfit
 visual         			= dynamics\weapons\wpn_hand\wpn_hand_17
-[actor_hud_18]:actor_hud ; protection outfit
+[actor_hud_18]:actor_hud ; ecolog outfit
 visual         			= dynamics\weapons\wpn_hand\wpn_hand_18
+[actor_hud_19]:actor_hud ; protection outfit
+visual         			= dynamics\weapons\wpn_hand\wpn_hand_19
 [actor_hud_exo]:actor_hud ; exo outfit
 visual         			= dynamics\weapons\wpn_hand\wpn_hand_exo
 [actor_hud_dolg_exo]:actor_hud ; dolg exo outfit
 visual         			= dynamics\weapons\wpn_hand\wpn_hand_dolg_exo
 [actor_hud_svoboda_exo]:actor_hud ; svoboda exo outfit
 visual         			= dynamics\weapons\wpn_hand\wpn_hand_svoboda_exo
+
+[hud_hands_vanilla]
+dynamics\weapons\wpn_hand\wpn_hand_00 = dynamics\weapons\wpn_hand_vanilla\wpn_hand_00
+dynamics\weapons\wpn_hand\wpn_hand_01 = dynamics\weapons\wpn_hand_vanilla\wpn_hand_01
+dynamics\weapons\wpn_hand\wpn_hand_02 = dynamics\weapons\wpn_hand_vanilla\wpn_hand_02
+dynamics\weapons\wpn_hand\wpn_hand_03 = dynamics\weapons\wpn_hand_vanilla\wpn_hand_03
+dynamics\weapons\wpn_hand\wpn_hand_04 = dynamics\weapons\wpn_hand_vanilla\wpn_hand_04
+dynamics\weapons\wpn_hand\wpn_hand_05 = dynamics\weapons\wpn_hand_vanilla\wpn_hand_05
+dynamics\weapons\wpn_hand\wpn_hand_06 = dynamics\weapons\wpn_hand_vanilla\wpn_hand_06
+dynamics\weapons\wpn_hand\wpn_hand_07 = dynamics\weapons\wpn_hand_vanilla\wpn_hand_07
+dynamics\weapons\wpn_hand\wpn_hand_08 = dynamics\weapons\wpn_hand_vanilla\wpn_hand_08
+dynamics\weapons\wpn_hand\wpn_hand_09 = dynamics\weapons\wpn_hand_vanilla\wpn_hand_09
+dynamics\weapons\wpn_hand\wpn_hand_10 = dynamics\weapons\wpn_hand_vanilla\wpn_hand_10
+dynamics\weapons\wpn_hand\wpn_hand_11 = dynamics\weapons\wpn_hand_vanilla\wpn_hand_11
+dynamics\weapons\wpn_hand\wpn_hand_12 = dynamics\weapons\wpn_hand_vanilla\wpn_hand_12
+dynamics\weapons\wpn_hand\wpn_hand_13 = dynamics\weapons\wpn_hand_vanilla\wpn_hand_13
+dynamics\weapons\wpn_hand\wpn_hand_14 = dynamics\weapons\wpn_hand_vanilla\wpn_hand_14
+dynamics\weapons\wpn_hand\wpn_hand_15 = dynamics\weapons\wpn_hand_vanilla\wpn_hand_15
+dynamics\weapons\wpn_hand\wpn_hand_16 = dynamics\weapons\wpn_hand_vanilla\wpn_hand_16
+dynamics\weapons\wpn_hand\wpn_hand_07_monolith = dynamics\weapons\wpn_hand_vanilla\wpn_hand_17
+dynamics\weapons\wpn_hand\wpn_hand_17 = dynamics\weapons\wpn_hand_vanilla\wpn_hand_18
+dynamics\weapons\wpn_hand\wpn_hand_18 = dynamics\weapons\wpn_hand_vanilla\wpn_hand_19
+dynamics\weapons\wpn_hand\wpn_hand_exo = dynamics\weapons\wpn_hand_vanilla\wpn_hand_exo
+dynamics\weapons\wpn_hand\wpn_hand_dolg_exo = dynamics\weapons\wpn_hand_vanilla\wpn_hand_dolg_exo
+dynamics\weapons\wpn_hand\wpn_hand_svoboda_exo = dynamics\weapons\wpn_hand_vanilla\wpn_hand_svoboda_exo
+dynamics\weapons\wpn_hand\wpn_hand_mp_fr = dynamics\weapons\wpn_hand_vanilla\wpn_hand_mp_fr
+dynamics\weapons\wpn_hand\wpn_hand_mp_uk = dynamics\weapons\wpn_hand_vanilla\wpn_hand_mp_uk
 
 [actor_step_manager]
 ; order: left, right
@@ -525,6 +554,7 @@ norm_walk_fwd_rs_1			=	1,	  0.2,	    0.3,   0.65,     0.3
 norm_escape_00				=	1,	  0.2,	    1.1,   0.65,     1.1
 
 norm_jump_end				=	1,	  0.2,	    1.2,   0.21,     1.2
+norm_jump_end_1				=	1,	  0.2,	    1.2,   0.21,     1.2 ; +UDP
 
 ;crouch
 

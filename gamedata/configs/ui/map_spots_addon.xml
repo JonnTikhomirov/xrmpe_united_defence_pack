@@ -4,6 +4,6 @@
 	<mini_map spot="campfire_spot_mini"/>
 </campfire_pointer>
 <campfire_spot_mini width="22" height="22" alignment="c" stretch="1">
-	<texture x="327" y="0" width="36" height="36">ui\ui_map_spots</texture>
+	<texture x="327" y="0" width="36" height="36">ui\ui_map_spots_udp</texture>
 </campfire_spot_mini>
 <!-- -UDP -->

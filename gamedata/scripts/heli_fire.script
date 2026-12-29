@@ -170,8 +170,8 @@ function heli_fire:set_enemy()
             if self.enemy_ == "actor" or self.enemy_ == "all" or self.enemy_ == "defence" then
                 self:update_enemy_arr()
             elseif self.enemy_ and self.enemy_ ~= "nil" then
-                self.enemy_id = id_by_sid(tonumber(self.enemy_))
-                self.enemy = level.object_by_id(self.enemy_id)
+                self.enemy = get_story_object(self.enemy_)
+                self.enemy_id = self.enemy and self.enemy:id() or nil
             end
         end
 

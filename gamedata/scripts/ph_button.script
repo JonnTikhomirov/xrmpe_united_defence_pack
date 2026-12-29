@@ -44,8 +44,6 @@ function ph_button:reset_scheme()
 	end
 
 	self.last_hit_tm = time_global()
-	local st = db.storage[self.object:id()]
-	st.last_entity_pressed_id = -1
 	
 	if self.st.hold then
 		self:reset_hold()
@@ -73,14 +71,11 @@ end
 function ph_button:try_switch(who)
 	local st = db.storage[self.object:id()]
 	
-	if who then
-		st.last_entity_pressed_id = who:id()
-	end
 	
 	if st.active_scheme and st.active_scheme == "ph_button" and self.st.on_press then
 
 		if xr_logic.switch_to_section(self.object, self.st.ini,
-		   xr_logic.pick_section_from_condlist(db.actor, self.object, self.st.on_press.condlist)) then
+		   xr_logic.pick_section_from_condlist(who, self.object, self.st.on_press.condlist)) then
 		   
 		if self.st.hold then
 			self:reset_hold()
@@ -129,7 +124,7 @@ function ph_button:hold_callback(obj, who, delta)
 	
 	if self.hold_percent > 99 then
 		self.hold_percent = 0.0
-		if xr_logic.switch_to_section(self.object, self.st.ini, xr_logic.pick_section_from_condlist(db.actor, self.object, self.st.on_hold.condlist)) then
+		if xr_logic.switch_to_section(self.object, self.st.ini, xr_logic.pick_section_from_condlist(who, self.object, self.st.on_hold.condlist)) then
 			self:reset_hold()
 			self.object:set_callback(callback.hold_object, nil)
 		end
@@ -178,12 +173,8 @@ function set_scheme(npc, ini, scheme, section, gulag_name)
 	st.local_use  = utils.cfg_get_bool(ini, section, "local_use", npc, false, false)
 	npc:set_local_use(st.local_use)
 	
-	st.tooltip  = utils.cfg_get_string(ini, section, "tooltip", npc, false, "")
-	if st.tooltip then
-		npc:set_tip_text(st.tooltip)
-	else
-		npc:set_tip_text("")
-	end
+	st.tooltip  = utils.cfg_get_string(ini, section, "tooltip", npc, false, "", "")
+	npc:set_tip_text(st.tooltip)
 	
 	st.hold = utils.cfg_get_bool(ini, section, "hold", npc, false, false)
 	
@@ -192,12 +183,9 @@ function set_scheme(npc, ini, scheme, section, gulag_name)
 		st.hold_multi = utils.cfg_get_number(ini, section, "hold_time_multi", nil, false, 2)
 	end
 	
-	if ini:line_exist(section, "anim") then
-		st.anim = utils.cfg_get_string(ini, section, "anim", npc, true, "")
+	st.anim = utils.cfg_get_string(ini, section, "anim", npc, false, "")
+	if st.anim then
+		st.blending = utils.cfg_get_bool(ini, section, "anim_blend", npc, false, true)
 	end
-	st.blending = utils.cfg_get_bool (ini, section, "anim_blend", npc, false, true)
-    if st.blending == nil then 	
-       st.blending = true 
-    end
 end
 

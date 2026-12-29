@@ -39,6 +39,9 @@ current_restrictor_it = -1
 anim_time_roar = 6700
 effector_radius = 30
 
+boss_lives = 3
+life_lost_info = "all_gigant_life_lost_"
+
 function gigant_inside_restr(obj)
 	for k,v in pairs(restrictors) do
 		if db.zone_by_name[v]:inside(obj:position()) then
@@ -251,7 +254,7 @@ function gigant_boss_binder:hit_callback(obj, amount, local_direction, who, bone
 		xr_logic.issue_event(self.object, self.st.hit, "hit_callback", obj, amount, local_direction, who, bone_index)
 	end
 	-- +UDP босс никогда не умрет раньше фаз регена
-	if	self.object.health > 0 and amount > self.object.health and self.restore_count <= 2 then
+	if	self.object.health > 0 and amount > self.object.health and self.restore_count < boss_lives then
 		self.object.health = 0.05
 		self.object:invulnerable(true)
 		return
@@ -351,11 +354,15 @@ function gigant_boss_binder:net_spawn(sobject)
 	
 	self.tushkano_table = {}
 	
+	for i = 1, boss_lives do
+		disable_info(life_lost_info .. i)
+	end
+
 	return true
 end
 
 function gigant_boss_binder:check_restore_condition()
-	if self.restore_count > 2 then
+	if self.restore_count >= boss_lives then
 		return false
 	end
 	
@@ -391,6 +398,7 @@ function gigant_boss_binder:first_phase() --крик, спавн тушкано�
 		self.object:set_override_animation("stand_roar_0")
 		
 		give_info("all_gigant_roar")
+		give_info(life_lost_info .. (self.restore_count + 1))
 		
 		self.roar = true
 		self.anim_roar_time = time_global()
@@ -577,6 +585,14 @@ function gigant_boss_binder:init_cl()
 	local w = self.hp_static:wnd()
     self.gigant_progress = xml:InitProgressBar ("boss_health", w )
 
+	local lives_wnd = xml:InitStatic("boss_lives", w)
+	self.lives = {}
+
+	for i = 1, boss_lives do
+		xml:InitStatic("boss_lives:life_bcg_" .. i, lives_wnd)
+		self.lives[i] = xml:InitStatic("boss_lives:life_" .. i, lives_wnd)
+	end
+
 	self.healing_sound = sound_object(healing_snd_alias)
 	self.roar_sound = sound_object(roar_snd_alias)
 	self.heal_out_sound = sound_object(heal_out_snd_alias)
@@ -676,10 +692,31 @@ function gigant_boss_binder:set_gigant_boss_progress_health()
 		if _progr > 0 then
 			self.gigant_progress:Show(true)
 			self.gigant_progress:SetProgressPos(_progr)
+			self:set_gigant_boss_lives()
 		else
 			self.gigant_progress:Show(false)
 			self:cs_remove()
 		end
+	end
+end
+
+function gigant_boss_binder:set_gigant_boss_lives()
+	-- После респавна клиент по-прежнему читает общие инфопоршни с серверного актора.
+	if db.actor == nil then
+		return
+	end
+
+	local lost = 0
+
+	for i = 1, boss_lives do
+		if db.actor:has_info(life_lost_info .. i) then
+			lost = lost + 1
+		end
+	end
+
+	--оставшиеся жизни слева, потерянные справа
+	for i = 1, boss_lives do
+		self.lives[i]:Show(i <= boss_lives - lost)
 	end
 end
 

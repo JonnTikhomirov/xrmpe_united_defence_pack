@@ -421,6 +421,7 @@ full_scale_icon		= 12,11			;иконка сталкера в костюме в �
 immunities_sect			= sect_scientific_outfit_immunities
 helmet_avaliable	 	= false
 
+use_voicechat_filter = true
 
 ; MEDIUM RESISTANCE
 burn_protection 				= 0.0875
@@ -957,6 +958,7 @@ additional_inventory_weight2	= 40
 artefact_count                  = 2
 control_inertion_factor			= 2.5
 
+use_voicechat_filter = true
 upgrades                = up_gr_firstab_exo_outfit, up_gr_seconab_exo_outfit, up_gr_thirdab_exo_outfit, up_gr_fourtab_exo_outfit, up_gr_fifthab_exo_outfit
 installed_upgrades      =
 upgrade_scheme          = upgrade_scheme_exo_outfit
@@ -1036,6 +1038,11 @@ attach_position_offset		= -0.026,0.003,-0.04
 attach_bone_name		= bip01_head
 auto_attach			= false
 
+helmet_detach_linear_velocity = 0.8, 2.0, 0.5
+helmet_detach_angular_velocity = 3.0, 1.0, 2.0
+; Скорость относительно направления выстрела в м/с
+helmet_detach_shot_velocity = 0.8, 1.5, 3.5
+
 immunities_sect 			= sect_helm_immunities
 bones_koeff_protection		= actor_helm_respirator
 
@@ -1078,6 +1085,7 @@ upgrade_scheme          = upgrade_scheme_helm_respirator
 
 attach_angle_offset		= 1.49,0,1.65
 attach_position_offset		= 0.054,-0.002,0.08
+use_voicechat_filter = true
 
 [sect_helm_respirator_immunities]
 burn_immunity			= 0.04
@@ -1195,6 +1203,7 @@ attach_position_offset		= -0.068,-0.003,-0.037
 
 nightvision_sect	= effector_nightvision_2; +UDP
 
+use_voicechat_filter = true
 [sect_helm_protective_immunities]
 burn_immunity			= 0.01
 strike_immunity			= 0.0
@@ -1255,6 +1264,7 @@ upgrade_scheme          = upgrade_scheme_helm_tactic
 attach_angle_offset		= 0.460, 0.0, 1.54
 attach_position_offset		= -0.004, 0.0, -0.041
 
+use_voicechat_filter = true
 [sect_helm_tactic_immunities]
 burn_immunity			= 0.02
 strike_immunity			= 0.0
@@ -1312,6 +1322,7 @@ upgrade_scheme          = upgrade_scheme_helm_battle
 
 attach_angle_offset		= 0.450, -0.010, 1.56
 attach_position_offset		= -0.014, 0.002, -0.049
+use_voicechat_filter = true
 
 [sect_helm_battle_immunities]
 burn_immunity			= 0.02
@@ -1384,6 +1395,7 @@ bones_koeff_protection			= svoboda_exo_outfit_damage;actor_armor_exo;+UP
 hit_fraction_actor		= 0.2
 artefact_count          = 2
 control_inertion_factor = 2.1
+use_voicechat_filter = true
 
 additional_inventory_weight		= 40
 additional_inventory_weight2	= 40
@@ -1476,6 +1488,7 @@ helmet_avaliable			 	= false
 power_loss						= 0.55
 artefact_count                  = 1
 control_inertion_factor			= 2.5
+use_voicechat_filter = true
 
 artefact_count			= 2
 
@@ -1652,6 +1665,7 @@ helmet_avaliable			 	= false
 power_loss						= 0.5
 artefact_count                  = 1
 control_inertion_factor			= 2.5
+use_voicechat_filter = true
 
 artefact_count			= 2
 
@@ -1737,6 +1751,7 @@ bones_koeff_protection			= dolg_exo_outfit_damage;actor_armor_exo_dolg;+UP
 hit_fraction_actor				= 0.1;0.2;+UP
 artefact_count          		= 2
 control_inertion_factor 		= 2.1
+use_voicechat_filter = true
 
 additional_inventory_weight		= 40
 additional_inventory_weight2	= 40
@@ -2297,7 +2312,7 @@ class			= E_STLK
 cform           = skeleton
 visual          = dynamics\outfit\ecolog_outfit_orange;scientific_outfit; +UP
 actor_visual	= actors\stalker_mp\stalker_ecolog.ogf
-player_hud_section	= actor_hud_17
+player_hud_section	= actor_hud_18
 
 ef_equipment_type	= 2
 
@@ -2319,6 +2334,7 @@ full_scale_icon		= 14,6			;иконка сталкера в костюме в п
 
 immunities_sect			= sect_ecolog_outfit_immunities
 helmet_avaliable	 	= false
+use_voicechat_filter = true
 
 additional_inventory_weight  = 10
 additional_inventory_weight2 = 10

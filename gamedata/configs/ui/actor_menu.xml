@@ -173,61 +173,61 @@
     	cell_width="511" cell_height="1080" rows_num="1" cols_num="1" a="0"/>
 
   <dragdrop_bag x="1057" y="167" width="456" height="814"
-    	cell_width="62" cell_height="58" rows_num="14" cols_num="7"
-		unlimited="1" group_similar="1" always_show_scroll="1" condition_progress_bar="1"/>
+    	cell_width="60" cell_height="60" cell_sp_x="2" cell_sp_y="2" rows_num="14" cols_num="7"
+		unlimited="1" group_similar="1" always_show_scroll="1" condition_progress_bar="1" fade_height="40"/>
 
 	<dragdrop_belt x="544" y="675" width="450" height="58"
-		cell_width="62" cell_height="58" rows_num="1" cols_num="5"
-		cell_sp_x="36" cell_sp_y="0" a="0"/>
+		cell_width="60" cell_height="60" rows_num="1" cols_num="5"
+		cell_sp_x="36" cell_sp_y="0" a="0" cells_back="0"/>
 
 	<dragdrop_outfit x="693" y="193" width="159" height="250"
-		cell_width="62" cell_height="58" rows_num="3" cols_num="2"
+		cell_width="60" cell_height="60" cell_sp_x="2" cell_sp_y="2" rows_num="3" cols_num="2"
 		custom_placement="0" a="0" virtual_cells="1" vc_vert_align="c"
-		vc_horiz_align="c"/>
+		vc_horiz_align="c" cells_back="0"/>
 
 	<dragdrop_helmet x="693" y="20" width="159" height="155"
-		cell_width="62" cell_height="58" rows_num="2" cols_num="2"
+		cell_width="60" cell_height="60" cell_sp_x="2" cell_sp_y="2" rows_num="2" cols_num="2"
 		custom_placement="0" a="0" virtual_cells="1" vc_vert_align="c"
-		vc_horiz_align="c" />
+		vc_horiz_align="c" cells_back="0"/>
 
 	<dragdrop_detector x="693" y="461" width="159" height="77"
-		cell_width="62" cell_height="58" rows_num="1" cols_num="2"
+		cell_width="60" cell_height="60" cell_sp_x="2" cell_sp_y="2" rows_num="1" cols_num="2"
 		custom_placement="0" a="0" virtual_cells="1" vc_vert_align="c"
-		vc_horiz_align="c"/>
+		vc_horiz_align="c" cells_back="0"/>
 
 	<dragdrop_pistol x="533" y="20" width="139" height="518"
-		cell_width="62" cell_height="58" rows_num="6" cols_num="2"
+		cell_width="60" cell_height="60" cell_sp_x="2" cell_sp_y="2" rows_num="6" cols_num="2"
 		custom_placement="0" vertical_placement="1" a="0"
-		virtual_cells="1" vc_vert_align="c" vc_horiz_align="c"/>
+		virtual_cells="1" vc_vert_align="c" vc_horiz_align="c" cells_back="0"/>
 
 	<dragdrop_automatic x="870" y="20" width="139" height="520"
-		cell_width="62" cell_height="58" rows_num="6" cols_num="2"
+		cell_width="60" cell_height="60" cell_sp_x="2" cell_sp_y="2" rows_num="6" cols_num="2"
 		custom_placement="0" vertical_placement="1" a="0"
-		virtual_cells="1" vc_vert_align="c" vc_horiz_align="c" />
+		virtual_cells="1" vc_vert_align="c" vc_horiz_align="c" cells_back="0" />
 
 	<dragdrop_actor_trade x="1057" y="160" width="456" height="231"
-		cell_width="62" cell_height="58" rows_num="4" cols_num="7"
-		unlimited="1" group_similar="1" always_show_scroll="1" condition_progress_bar="1"/>
+		cell_width="60" cell_height="60" cell_sp_x="2" cell_sp_y="2" rows_num="4" cols_num="7"
+		unlimited="1" group_similar="1" always_show_scroll="1" condition_progress_bar="1" fade_height="40"/>
 
 	<dragdrop_actor_trade_bag x="1057" y="478" width="456" height="519"
-		cell_width="62" cell_height="58" rows_num="9" cols_num="7"
-		unlimited="1" group_similar="1" always_show_scroll="1" condition_progress_bar="1"/>
+		cell_width="60" cell_height="60" cell_sp_x="2" cell_sp_y="2" rows_num="9" cols_num="7"
+		unlimited="1" group_similar="1" always_show_scroll="1" condition_progress_bar="1" fade_height="40"/>
 
 	<dragdrop_partner_trade x="29" y="160" width="456" height="231"
-	    cell_width="62" cell_height="58" rows_num="4" cols_num="7"
-	    unlimited="1" group_similar="1" always_show_scroll="1" condition_progress_bar="1"/>
+	    cell_width="60" cell_height="60" cell_sp_x="2" cell_sp_y="2" rows_num="4" cols_num="7"
+	    unlimited="1" group_similar="1" always_show_scroll="1" condition_progress_bar="1" fade_height="40"/>
 
 	<dragdrop_partner_bag x="29" y="478" width="456" height="519"
-	    cell_width="62" cell_height="58" rows_num="9" cols_num="7"
-	    unlimited="1" group_similar="1" always_show_scroll="1" condition_progress_bar="1"/>
+	    cell_width="60" cell_height="60" cell_sp_x="2" cell_sp_y="2" rows_num="9" cols_num="7"
+	    unlimited="1" group_similar="1" always_show_scroll="1" condition_progress_bar="1" fade_height="40"/>
 
 	<dragdrop_deadbody_bag x="29" y="167" width="456" height="814"
-	    cell_width="62" cell_height="58" rows_num="14" cols_num="7"
-	    unlimited="1" group_similar="1" always_show_scroll="1" condition_progress_bar="1"/>
+	    cell_width="60" cell_height="60" cell_sp_x="2" cell_sp_y="2" rows_num="14" cols_num="7"
+	    unlimited="1" group_similar="1" always_show_scroll="1" condition_progress_bar="1" fade_height="40"/>
 
 	<dragdrop_quick_slots x="559" y="572" width="426" height="58"
-	    cell_width="62" cell_height="58" a="0" rows_num="1"	cols_num="4"
-		cell_sp_x="60" cell_sp_y="0" custom_placement="1"/>
+	    cell_width="60" cell_height="60" a="0" rows_num="1"	cols_num="4"
+		cell_sp_x="60" cell_sp_y="0" custom_placement="1" cells_back="0"/>
 
 	<trade_buy_button x="21" y="415" width="201" height="37" stretch="1" hint="ui_st_buy_hint">
 	    <window_name>trade_buy_button</window_name>

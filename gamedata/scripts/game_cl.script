@@ -154,66 +154,23 @@ function TranslateGameMessage(packet)
 		end
 	elseif _type == GM_SCRIPT_ANIM_OBJECT then
 		local direction = packet:r_u8()
-		if direction == 0 then -- forward
-			local n = packet:r_u8()
-			local params = { }
-			for i = 1, n do
-				local name = packet:r_stringZ()
-				table.insert(params, name)
-			end
-			xr_effects.anim_obj_forward_impl(nil, nil, params)		
-		elseif direction == 1 then -- backward
+		local n = packet:r_u8()
+		local params = { }
+		for i = 1, n do
 			local name = packet:r_stringZ()
-			xr_effects.anim_obj_backward_impl(nil, nil, { name })	
-		elseif direction == 2 then -- stop 
-			local name = packet:r_stringZ()
-			xr_effects.anim_obj_stop_impl(nil, nil, { name })	
+			table.insert(params, name)
+		end
+		if direction == 0 then
+			xr_effects.anim_obj_forward_impl(nil, nil, params)
+		elseif direction == 1 then
+			xr_effects.anim_obj_backward_impl(nil, nil, params)
+		elseif direction == 2 then
+			xr_effects.anim_obj_stop_impl(nil, nil, params)
 		end
 	elseif _type == GM_SCRIPT_SLEEP then
 		ui_sleep_dialog.start_sleep(packet)
 	elseif _type == GM_SCRIPT_UPDATE_STATISTIC then
 		xr_statistic.read_data(packet)
-	elseif _type == GM_SCRIPT_CHANGE_TASK_MAP_LOCATION then
-		if OnServer() then
-			local task_id = packet:r_stringZ()
-			local spot = packet:r_stringZ()
-			local story_id = packet:r_stringZ()
-			local actor_id = packet:r_u16()
-			
-			if story_id == "nil" or spot == "nil "then
-				printf_msg("! GM_SCRIPT_CHANGE_TASK_MAP_LOCATION: story_id: %s spot: %s", tostring(story_id), tostring(spot))
-				return
-			end
-			
-			local t = db.actor:get_task(tostring(task_id), true)
-			if not t then
-				printf_msg("! GM_SCRIPT_CHANGE_TASK_MAP_LOCATION: Can't find task")
-				return
-			end
-			
-			local target = get_story_object_id(story_id)
-			
-			if target ~= nil then
-				if t:get_map_location_object_id() ~= target then 
-					printf_msg("~ GM_SCRIPT_CHANGE_TASK_MAP_LOCATION: %s", tostring(target))
-					t:change_map_location(spot, target)
-				end
-				
-				t:add_map_location_owner(actor_id)
-			end
-		end
-	elseif _type == GM_SCRIPT_REMOVE_TASK_MAP_LOCATIONS then
-		if OnServer() then
-			local task_id = packet:r_stringZ()
-			local t = db.actor:get_task(tostring(task_id), true)
-			
-			if not t then
-				printf_msg("! GM_SCRIPT_REMOVE_TASK_MAP_LOCATIONS: Can't find task")
-				return
-			end
-			
-			t:remove_map_locations(false)
-		end
 	elseif _type == GM_SCRIPT_START_VOICE_DIALOG then
 		local name = packet:r_stringZ()
 		local first_speaker = packet:r_stringZ()
@@ -277,7 +234,6 @@ function on_connect_started()
 	end
 	
 	xr_voicedialogs.cleanup()
-	xr_statistic.actor_statistic.completed_quests = 0
 end
 
 --function on_connect_finished()

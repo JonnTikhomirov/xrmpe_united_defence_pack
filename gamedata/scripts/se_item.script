@@ -287,6 +287,8 @@ function se_physic:__init (section) super (section)
 	
 	if self.door_lab_x8 then
 		self.anim_time = 0
+		self.is_idle = true
+		self.is_play_fwd = true
 	end
 end
 function se_physic:on_register()
@@ -330,6 +332,8 @@ function se_physic:STATE_Read(packet, size)
 			self.door_opened = packet:r_bool()
 		elseif self.door_lab_x8 then
 			self.anim_time = packet:r_float()
+			self.is_idle = packet:r_bool()
+			self.is_play_fwd = packet:r_bool()
 		end
 	end
 end
@@ -354,6 +358,8 @@ function se_physic:STATE_Write(packet)
 		packet:w_bool(self.door_opened)
 	elseif self.door_lab_x8 then
 		packet:w_float(self.anim_time)
+		packet:w_bool(self.is_idle)
+		packet:w_bool(self.is_play_fwd)
 	end
 end
 

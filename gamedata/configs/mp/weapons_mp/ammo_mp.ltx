@@ -26,11 +26,6 @@
     k_hit                            = 1       
     k_air_resistance                 = 0.6 ;2.8  
 
-[mp_ammo_9x19_fmj_4mp5]:mp_ammo_9x19_fmj
-	$spawn							 = "network\ammo\mp_ammo_9x19_fmj_4mp5"
-	class							 = AMMO
-	k_hit                            = 1       
-	k_air_resistance                 = 0.6 ;1.6
 
 [mp_ammo_9x19_pbp]:ammo_9x19_pbp
 	$spawn							 = "network\ammo\mp_ammo_9x19_pbp"
@@ -39,15 +34,13 @@
     k_hit                            = 0.85 ;0.72     
     k_air_resistance                 = 0.5 ;2.8       
 
-[mp_ammo_9x19_pbp_4mp5]:mp_ammo_9x19_pbp
-	$spawn							 	 = "network\ammo\mp_ammo_9x19_pbp_4mp5"
-	class							 = AMMO
-	k_hit                            = 0.76       
-	k_air_resistance                 = 0.5 ;1.5
 	
 [mp_ammo_9x21_sp10]:ammo_9x21_sp10
 	$spawn							 = "network\ammo\mp_ammo_9x21_sp10"
 	class							 = AMMO
+	k_hit							 = 0.9
+	k_ap							 = 0.85
+	k_air_resistance				 = 0.6
 
 [mp_ammo_11.43x23_fmj]:ammo_11.43x23_fmj
 	$spawn							 = "network\ammo\mp_ammo_11.43x23_fmj"
@@ -123,10 +116,16 @@
 [mp_ammo_5.7x28]:ammo_5.7x28
 	$spawn							 = "network\ammo\mp_ammo_5.7x28"
 	class							 = AMMO	
+	k_hit							 = 0.55
+	k_ap							 = 0.8
+	k_air_resistance				 = 0.6
 	
 [mp_ammo_762x25mm_tt]:ammo_762x25mm_tt
 	$spawn							 = "network\ammo\mp_ammo_762x25mm_tt"
 	class							 = AMMO
+	k_hit							 = 0.85
+	k_ap							 = 0.7
+	k_air_resistance				 = 0.6
 	
 [mp_ammo_7.62x39_fmj]:ammo_7.62x39_fmj
 	$spawn							 = "network\ammo\mp_ammo_7.62x39_fmj"
@@ -300,6 +299,46 @@
     k_hit                            = 0.9 ;1.0     
     k_air_resistance                 = 0.5  
 
+[mp_ammo_9x19_fmj_4mp5]:mp_ammo_9x19_fmj
+	$spawn							 = "network\ammo\mp_ammo_9x19_fmj_4mp5"
+	class							 = AMMO
+	k_hit                            = 1
+	k_air_resistance                 = 0.6 ;1.6
+
+[mp_ammo_9x19_pbp_4mp5]:mp_ammo_9x19_pbp
+	$spawn							 = "network\ammo\mp_ammo_9x19_pbp_4mp5"
+	class							 = AMMO
+	k_hit                            = 0.76
+	k_air_resistance                 = 0.5 ;1.5
+
+[mp_ammo_9x18_fmj_4smg]:mp_ammo_9x18_fmj
+	$spawn							 = "network\ammo\mp_ammo_9x18_fmj_4smg"
+	class							 = AMMO
+    k_hit                            = 1
+    k_air_resistance                 = 0.6 ;2.8
+
+[mp_ammo_9x18_pmm_4smg]:mp_ammo_9x18_pmm
+	$spawn							 = "network\ammo\mp_ammo_9x18_pmm_4smg"
+	class							 = AMMO
+    k_hit                            = 0.85 ;0.72
+    k_air_resistance                 = 0.5 ;2.8
+
+[mp_ammo_11.43x23_fmj_4smg]:mp_ammo_11.43x23_fmj
+	$spawn							 = "network\ammo\mp_ammo_11.43x23_fmj_4smg"
+	class							 = AMMO
+    k_hit                            = 1
+    k_air_resistance                 = 0.6 ;2.4
+
+[mp_ammo_11.43x23_hydro_4smg]:mp_ammo_11.43x23_hydro
+	$spawn							 = "network\ammo\mp_ammo_11.43x23_hydro_4smg"
+	class							 = AMMO
+    k_hit                            = 0.85
+    k_air_resistance                 = 0.5 ;2.4
+
+[mp_ammo_5.7x28_4smg]:mp_ammo_5.7x28
+	$spawn							 = "network\ammo\mp_ammo_5.7x28_4smg"
+	class							 = AMMO
+	
 ; +PVP
 [mp_ammo_7.62x51]:ammo_7.62x51
 	$spawn							 = "network\ammo\mp_ammo_7.62x51"

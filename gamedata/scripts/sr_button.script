@@ -2,17 +2,20 @@
 -- Use restrictor as button
 ----------------------------------------------------------------------------------------------------
 
-function change_button_state_on_client(id)
-
-	if db.storage[id].sr_button ~= nil then
-		local button = db.storage[id].sr_button.button_action
-		
+function change_button_state_on_client(button_id, who_id)
+	local st = db.storage[button_id]
+	if not st then
+		return
+	end
+	local who = db.storage[who_id] and db.storage[who_id].object
+	if st.sr_button ~= nil then
+		local button = st.sr_button.button_action
 		if button ~= nil then
-			button:try_switch()
+			button:try_switch(who)
 		end
-	-- +UDP
-	elseif db.storage[id].binder and db.storage[id].binder.use_callback then
-		db.storage[id].binder:use_callback(level.object_by_id(id), nil)
+	-- +UDP Передаём инициатора обработчику костра
+	elseif st.binder and st.binder.use_callback then
+		st.binder:use_callback(level.object_by_id(button_id), who)
 	-- -UDP
 	end
 
@@ -56,15 +59,15 @@ function sr_button:complete_hold()
 end
 
 function sr_button:use_callback(victim, who)
-	--Server already knows that client pushed at the object, so switch state on the server
-	--if switch is success, send packet to the client
-	--Сервер уже знает, что клиент нажал на объект, поэтому переключаем стейт на сервере 
-	--и в случае успеха, отправляем пакет клиенту
-	if (OnServer() and not self.st.local_use) or 
-		(OnClient() and self.st.local_use) then
-		if self:try_switch() then
-			return
-		end
+	if self.st.hold then
+		return
+	end
+
+	local local_use = OnClient() and self.st.local_use and who and who:id() == LocalActor()
+	local sv_use = not IsDedicatedServer() or (OnServer() and not self.st.local_use)
+
+	if local_use or sv_use then
+		self:try_switch(who)
 	end
 end
 
@@ -88,10 +91,9 @@ function sr_button:hold_callback(obj, who, delta)
 	
 	if self.hold_percent > 99 then
 		self.hold_percent = 0.0
-		if xr_logic.switch_to_section(self.object, self.st.ini, xr_logic.pick_section_from_condlist(db.actor, self.object, self.st.on_hold.condlist)) then
-			self.object:set_tip_text("")
+		if xr_logic.switch_to_section(self.object, self.st.ini, xr_logic.pick_section_from_condlist(who, self.object, self.st.on_hold.condlist)) then
 			
-			-- +UP
+			-- +UDP
 			local tooltip = ""
 			if self.st.tooltip then
 				tooltip = xr_logic.pick_section_from_condlist(db.actor, self.object, self.st.tooltip.condlist)
@@ -100,24 +102,23 @@ function sr_button:hold_callback(obj, who, delta)
 				end
 			end
 			self.object:set_tip_text(tooltip)
-			-- -UP
+			-- -UDP
 			self:complete_hold()
 		end
 	end
 end
 
-function sr_button:try_switch()
+function sr_button:try_switch(who)
 	local st = db.storage[self.object:id()]
 	if st.active_scheme and st.active_scheme == "sr_button" and self.st.on_press then
 
 		if xr_logic.switch_to_section(self.object, self.st.ini,
-		   xr_logic.pick_section_from_condlist(db.actor, self.object, self.st.on_press.condlist)) then
+		   xr_logic.pick_section_from_condlist(who, self.object, self.st.on_press.condlist)) then
 		   
 		if self.st.hold then
 			self:complete_hold()
 		end
 		
-		self.object:set_tip_text("")
 
 		if self.st.local_use then
 			return true
@@ -125,7 +126,12 @@ function sr_button:try_switch()
 		   
 		if OnServer() then
 			local packet = net_packet()
-			u_EventGen(packet, 124, self.object:id()) --GE_BUTTON_CHANGE_STATE
+			u_EventGen(packet, 124, self.object:id()) --GE_OBJECT_CHANGE_STATE
+			if who ~= nil then
+				packet:w_u16(who:id())
+			else
+				packet:w_u16(0)
+			end
 			u_EventSend(packet)
 		end
 		
@@ -145,9 +151,12 @@ function sr_button:update(delta)
 	local actor = db.actor
 	
 	if xr_logic.try_switch_to_another_section(self.object, self.st, actor) then
+		if self.st.hold then
+			self:complete_hold()
+		end
 		return
 	end	
-	-- +UP
+	-- +UDP
 	local tooltip = ""
 	if self.st.tooltip then
 		tooltip = xr_logic.pick_section_from_condlist(db.actor, self.object, self.st.tooltip.condlist)
@@ -156,12 +165,12 @@ function sr_button:update(delta)
 		end
 	end
 	self.object:set_tip_text(tooltip)
-	-- -UP
+	-- -UDP
 end
 
 ---------------------------------------------------------------------------------------------------------------------
 function add_to_binder(npc, ini, scheme, section, storage)
-	printf("DEBUG: add_to_binder: scheme='%s', section='%s'", scheme, section)
+	printf("DEBUG: add_to_binder: npc:name()='%s', scheme='%s', section='%s'", npc:name(), scheme, section)
 
 	local new_action = sr_button(npc, storage)
 
@@ -175,6 +184,8 @@ function set_scheme(npc, ini, scheme, section, gulag_name)
 	
 	st.tooltip  = xr_logic.cfg_get_condlist(ini, section, "tooltip", npc) -- utils.cfg_get_string(ini, section, "tooltip", npc, false, "")-- +UP
 	st.on_press  = xr_logic.cfg_get_condlist(ini, section, "on_press", npc)
+	st.local_use  = utils.cfg_get_bool(ini, section, "local_use", npc, false, false)
+	npc:set_local_use(st.local_use)
 	
 	st.hold = utils.cfg_get_bool(ini, section, "hold", npc, false, false)
 	
@@ -183,11 +194,9 @@ function set_scheme(npc, ini, scheme, section, gulag_name)
 		st.hold_multi = utils.cfg_get_number(ini, section, "hold_time_multi", nil, false, 2)
 	end
 	
-	st.local_use = utils.cfg_get_bool(ini, section, "local_use", npc, false, false)
-	npc:set_local_use(st.local_use)
 	
 	if st.tooltip then
-		-- +UP
+		-- +UDP
 		--npc:set_tip_text(st.tooltip)
 		local tooltip = xr_logic.pick_section_from_condlist(db.actor, npc, st.tooltip.condlist)
 		if tooltip then
@@ -195,7 +204,7 @@ function set_scheme(npc, ini, scheme, section, gulag_name)
 		else
 			npc:set_tip_text("")
 		end
-		-- -UP
+		-- -UDP
 	else
 		npc:set_tip_text("")
 	end

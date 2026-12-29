@@ -47,7 +47,7 @@ HeadShotParticle			= hit_fx\hit_flesh_headshot
 ;HeadShotParticle			= hit_fx\hit_dust_00
 
 ; attach params
-attachable_items		= mp_device_torch,attachable_item,hand_radio,helm_respirator,helm_battle,helm_hardhat,helm_protective,helm_respirator_joker,helm_tactic, detector_simple, detector_advanced, detector_elite, detector_scientific
+attachable_items		= mp_helm_hardhat,mp_helm_tactic,mp_helm_battle, mp_device_torch,attachable_item,hand_radio,helm_respirator,helm_battle,helm_hardhat,helm_protective,helm_respirator_joker,helm_tactic, detector_simple, detector_advanced, detector_elite, detector_scientific
 
 damage			 = mp_actor_damage
 hit_probability_novice		= 1.00
@@ -66,9 +66,6 @@ snd_last_chance_out = actor\ability\last_chance_out
 heavy_breath_snd	= actor\breath_1		;звук тяжелого дыхания при усталости
 heavy_blood_snd		= heart\8
 heavy_danger_snd        = affects\heartbeat
-medkit 				= 0.3	;временно! вместо аптечки
-medkit_wound 		= 0.2	;сколько процентов кровотечения оставливает аптечка
-antirad				= 0.3	;временно! вместо антирада
 
 body_remove_time = 200000        ;время уничтожения трупа (с учетом TimeFactor)
 
@@ -142,7 +139,7 @@ fire_wound_immunity  		= 0.2
 [mp_actor_condition]:actor_condition
 satiety_v					= 0.000162	;скорость уменьшения сытости со временем
 radiation_v					= 0.002		;скорость уменьшения радиации
-satiety_power_v				= 0.05		;увеличение силы при уменьшении сытости
+satiety_power_v				= 0.057		;увеличение силы при уменьшении сытости
 satiety_health_v			= 0.001		;увеличение здоровья при уменьшении сытости
 satiety_critical			= 0.3		;критическое значения сытости (в процентах от 0..1) когда здоровье начианает уменьшаться
 radiation_health_v          = 0.06      ;уменьшение здоровья при воздействии радиации
@@ -177,8 +174,8 @@ walk_power				= 0.0002  	;умешьшение силы за секнду во �
 
 walk_weight_power		= 0.00005		;умешьшение силы за секнду во время ходьбы с учетом веса ноши, для максимального допустимого веса
 overweight_walk_k		= 1.1			;коэффициент влияние перегрузки ноши (умножается на walk_weight_power)
-accel_k					= 295		;коэффициент на бег (умножается walk_power, walk_weight_power)
-sprint_k				= 750		;коэффициент на "sprint" бег (умножается walk_power, walk_weight_power)
+accel_k					= 275		;коэффициент на бег (умножается walk_power, walk_weight_power)
+sprint_k				= 810		;коэффициент на "sprint" бег (умножается walk_power, walk_weight_power)
 
 
 ;---ХРОМОТА
@@ -205,3 +202,106 @@ max_fire_wound_protection	= 1.45
 max_wound_protection		= 0.5
 
 hud_health_blink        = 0.05
+
+[mp_actor_dm]:mp_actor
+$spawn 					= "mp_actor_dm"
+class                   = O_ACTOR
+; Ускорение
+walk_accel              = 19
+walk_back_coef          = 1
+walk_crouch_coef        = 0.5
+walk_strafe_coef        = 1
+
+run_coef                = 2.2
+run_back_coef           = 2.2
+run_crouch_coef         = 1
+run_strafe_coef            = 1
+
+; Ускорение в безопасном положении
+safe_walk_accel            = 12
+safe_walk_back_coef        = 1.0
+safe_walk_crouch_coef   = 0.75
+safe_walk_strafe_coef    = 1.0
+
+safe_run_coef             = 3.1
+safe_run_back_coef        = 2.8
+safe_run_crouch_coef    = 1.5
+safe_run_strafe_coef    = 1.0
+;-----------------------------------------------------
+
+climb_coef              = 0.7
+sprint_coef             = 1.9
+
+wounded_accel           = 3.7
+turn_wounded_coef        = 0.3
+
+condition_sect				= mp_actor_dm_condition
+
+step_params = mp_actor_dm_step_manager
+
+player_hud_default_sect_override = mp_actor_dm_hud_override ; Руки стандартных персонажей DM, TDM, AH и CTA
+
+[mp_actor_dm_step_manager]:actor_step_manager
+norm_run_back_0				=	1,	  0.2,	    1.4,   0.65,     1.4
+norm_run_back_1				=	1,	  0.2,	    1.4,   0.65,     1.4
+norm_run_back_ls_0			=	1,	  0.2,	    1.4,   0.65,     1.4
+norm_run_back_ls_1			=	1,	  0.2,	    1.4,   0.65,     1.4
+norm_run_back_rs_0			=	1,	  0.2,	    1.4,   0.65,     1.4
+norm_run_back_rs_1			=	1,	  0.2,	    1.4,   0.65,     1.4
+
+norm_run_ls_0				=	1,	  0.2,	    1.4,   0.65,     1.4
+norm_run_ls_1				=	1,	  0.2,	    1.4,   0.65,     1.4
+norm_run_rs_0				=	1,	  0.2,	    1.4,   0.65,     1.4
+norm_run_rs_1				=	1,	  0.2,	    1.4,   0.65,     1.4
+
+norm_run_fwd_0				=	1,	  0.2,	    1.5,   0.65,     1.5
+norm_run_fwd_1				=	1,	  0.2,	    1.5,   0.65,     1.5
+norm_run_fwd_ls_0			=	1,	  0.2,	    1.5,   0.65,     1.5
+norm_run_fwd_ls_1			=	1,	  0.2,	    1.5,   0.65,     1.5
+norm_run_fwd_rs_0			=	1,	  0.2,	    1.5,   0.65,     1.5
+norm_run_fwd_rs_1			=	1,	  0.2,	    1.5,   0.65,     1.5
+
+norm_walk_back_0			=	1,	  0.2,	    0.8,   0.65,     0.8
+norm_walk_back_1			=	1,	  0.2,	    0.8,   0.65,     0.8
+norm_walk_back_ls_0			=	1,	  0.2,	    0.8,   0.65,     0.8
+norm_walk_back_ls_1			=	1,	  0.2,	    0.8,   0.65,     0.8
+norm_walk_back_rs_0			=	1,	  0.2,	    0.8,   0.65,     0.8
+norm_walk_back_rs_1			=	1,	  0.2,	    0.8,   0.65,     0.8
+
+norm_walk_ls_0				=	1,	  0.2,	    0.8,   0.65,     0.8
+norm_walk_ls_1				=	1,	  0.2,	    0.8,   0.65,     0.8
+norm_walk_rs_0				=	1,	  0.2,	    0.8,   0.65,     0.8
+norm_walk_rs_1				=	1,	  0.2,	    0.8,   0.65,     0.8
+
+norm_walk_fwd_0				=	1,	  0.2,	    0.8,   0.65,     0.8
+norm_walk_fwd_1				=	1,	  0.2,	    0.8,   0.65,     0.8
+norm_walk_fwd_ls_0			=	1,	  0.2,	    0.8,   0.65,     0.8
+norm_walk_fwd_ls_1			=	1,	  0.2,	    0.8,   0.65,     0.8
+norm_walk_fwd_rs_0			=	1,	  0.2,	    0.8,   0.65,     0.8
+norm_walk_fwd_rs_1			=	1,	  0.2,	    0.8,   0.65,     0.8
+
+[mp_actor_dm_condition]:mp_actor_condition
+satiety_v					= 0.0				;скорость уменьшения сытости со временем
+radiation_v					= 0.01				;скорость уменьшения радиации
+
+;открытые раны
+bleeding_v					= 0.05					;потеря крови при номинальной ране в секунду
+wound_incarnation_v			= 0.25					;крутизна кривой заживления (какой процент раны заживет в игровую секунду)
+min_wound_size				= 0.03					;минимальный размер раны, после которого она считается зажившей
+
+[actor_hud_mp_fr]:actor_hud
+visual         			= dynamics\weapons\wpn_hand\wpn_hand_mp_fr
+
+[actor_hud_mp_uk]:actor_hud
+visual         			= dynamics\weapons\wpn_hand\wpn_hand_mp_uk
+
+[mp_actor_dm_hud_override]
+actors\stalker_mp\stalker_dm_white_1 = actor_hud_09
+actors\stalker_mp\stalker_dm_white_2 = actor_hud_02
+actors\stalker_mp\stalker_dm_white_3 = actor_hud_05
+actors\stalker_mp\stalker_dm_white_4 = actor_hud_17
+actors\stalker_mp\stalker_dm_white_addon_fr = actor_hud_mp_fr
+actors\stalker_mp\stalker_dm_white_addon_uk = actor_hud_mp_uk
+
+[mp_actor_br]:mp_actor
+player_hud_default_sect_override = mp_actor_dm_hud_override

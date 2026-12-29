@@ -43,10 +43,13 @@
 	<!-- MPE -->
 	<color name="light_gray_mpe"	r="175" g="175" b="175"/>
 	<color name="gray_mpe"    r="151" g="151" b="151"/>
-	<color name="dark_gray_mpe"  r="90" g="90" b="90"/>
+	<color name="dark_gray_mpe"  r="85" g="85" b="85"/>
+	<color name="red_mpe_a"    r="150" g="42" b="42" a="102"/>
 	<color name="dark_red_mpe"    r="185" g="59" b="59"/>
 	<color name="yellow_mpe"    r="230" g="102" b="51"/> <!-- <color name="yellow_mpe"    r="255" g="241" b="150"/> +UDP-->
+	<color name="dark_yellow_mpe"    r="169" g="68" b="29"/> <!-- <color name="dark_yellow_mpe"    r="138" g="130" b="82"/> +UDP-->
 	<color name="orange_mpe"    r="218" g="127" b="72"/>
+	<color name="green_mpe_a"    r="114" g="165" b="40" a="102"/>
 	<color name="light_green"    r="106" g="216" b="134"/>
 	<color name="orange"    r="255" g="141" b="72"/>
 	<color name="dark_mpe"    r="16" g="16" b="16"/>

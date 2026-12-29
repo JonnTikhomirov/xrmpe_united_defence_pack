@@ -228,7 +228,6 @@ function spawn:PrepareData(ltx)
 				{ filepath = "misc\\squad_descr_df_catacomb.ltx" },
 				{ filepath = "misc\\squad_descr_df_prost_anom.ltx" },
 				{ filepath = "misc\\squad_descr_df_zastava.ltx" },
-				{ filepath = "misc\\squad_descr_xrmpe_test.ltx" },
 			}
 			-- -UP
 			for _,v in ipairs(flist) do

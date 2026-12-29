@@ -1,5 +1,6 @@
 [mp_af_electra_flash]:af_electra_flash
 $spawn              	= ""
+class					= ARTEFACT ; +UDP
 slot = 10
 af_rank				= 0
 default_to_ruck			= false
@@ -207,6 +208,100 @@ bleeding_restore_speed = 0.0
 hit_absorbation_sect = af_electra_flash_absorbation
 additional_inventory_weight = 0
 
+[mp_af_competitive]:af_base
+GroupControlSection     = spawn_group
+$spawn                  = "artefacts\COMP_ART"
+slot                    = 10
+default_to_ruck         = false
+
+hud                     = artefact_hud_competitive
+cform                   = skeleton
+class                   = AF_COMP
+
+af_rank                 = 0
+
+visual                  = dynamics\artefacts\artefact_electra_green.ogf
+description             = st_af_competitive_descr
+inv_name                = st_af_competitive_name
+inv_name_short          = st_af_competitive_name
+inv_weight              = 0.5
+
+inv_grid_width          = 1
+inv_grid_height         = 1
+inv_grid_x              = 16
+inv_grid_y              = 1
+
+cost                    = 999999
+belt                    = false
+jump_height             = .1
+can_be_controlled       = false
+
+; Время деактивации CT (секунды зажатия F)
+explosion_radius        = 12.0
+explosion_power         = 5.0
+snd_explosion           = ambient\artifacts\rayofhope\rayofhope_blowout
+defuse_time             = 5.0
+explosion_time  = 45.0 ; время до взрыва после установки
+
+; Звуки
+snd_draw                = device\rayofhope\rayofhope_draw
+snd_holster             = device\rayofhope\rayofhope_hide
+snd_idle                = device\rayofhope\rayofhope_idle
+snd_activation          = device\rayofhope\rayofhope_activation
+snd_planted             = ambient\artifacts\rayofhope\rayofhope_loop ; зацикленный звук после установки
+snd_defuse              = device\rayofhope\rayofhope_draw              ; звук деактивации
+
+; Частицы
+particles               = artefact\af_electra_idle
+det_show_particles      = artefact\af_electra_show
+det_hide_particles      = artefact\af_electra_hide
+particles_bone          = link
+
+; Свет
+lights_enabled          = true
+trail_light_color       = 1.0, 0.6, 0.2
+trail_light_range       = 2.0
+
+; Последовательность активации — 4 фазы как в df
+artefact_activation_seq = af_activation_competitive
+
+; Эффекты (нет)
+health_restore_speed    = 0.0
+radiation_restore_speed = 0.0
+satiety_restore_speed   = 0.0
+power_restore_speed     = 0.0
+bleeding_restore_speed  = 0.0
+hit_absorbation_sect    = af_competitive_absorbation
+additional_inventory_weight = 0
+
+[af_competitive_absorbation]
+burn_immunity           = 0
+strike_immunity         = 0
+shock_immunity          = 0
+wound_immunity          = 0
+radiation_immunity      = 0
+telepatic_immunity      = 0
+chemical_burn_immunity  = 0
+explosion_immunity      = 0
+fire_wound_immunity     = 0
+
+; ---- Последовательность активации ---------------------------
+[af_activation_competitive]
+; Игрок T кладёт артефакт — короткий стартовый эффект
+starting                = 1.0,  false, "ambient\artifacts\rayofhope\rayofhope_start",       1.0, 0.6, 0.2,  5.0,  "anomaly2\artefact_electra_blast_start",     "idle"
+
+; Мерцание во время активации
+flying                  = 5.0,  true,  "ambient\artifacts\rayofhope\rayofhope_loop",  1.0, 0.8, 0.2,  8.0,  "artefact\artefact_electra",                 "idle"
+
+; Завершение установки
+idle_before_spawning    = 1.0,  false, "ambient\artifacts\rayofhope\rayofhope_end",   1.0, 1.0, 0.2,  4.0,  "anomaly2\artefact_electra_blast_finished",  "idle"
+
+; Ожидание взрыва или деактивации без создания аномалии
+spawning                = 0.5,  false, "ambient\artifacts\rayofhope\rayofhope_blowout", 1.5, 0.5, 0.2, 14.0, "artefact\af_electra_hide",                  "idle"
+
+; ---- HUD --------------------------------------------------
+[artefact_hud_competitive]:artefact_hud
+item_visual             = dynamics\artefacts\artefact_defence_hud
 
 [artefact_hud_green]:artefact_hud
 item_visual                  	= dynamics\artefacts\artefact_electra_green_hud
@@ -332,6 +427,7 @@ apply_time_sec		= -1
 
 [mp_device_torch]:device_torch
 $spawn              	= ""
+class				= D_TORCH ; +UDP
 
 ;------------------------------------------------------------------------TSM
 
@@ -340,6 +436,12 @@ $spawn              	= "network\devices\mp_detector_simple"
 
 [mp_detector_advanced]:detector_advanced
 $spawn              	= "network\devices\mp_detector_advanced"
+
+[comp_detector_advanced]:mp_detector_advanced
+; Детектор для команды обезвреживания, доступен на любом ранге
+$spawn = "network\devices\comp_detector_advanced"
+default_to_ruck = false
+af_class_1 = mp_af_competitive
 
 [mp_detector_elite]:detector_elite
 $spawn              	= "network\devices\mp_detector_elite"

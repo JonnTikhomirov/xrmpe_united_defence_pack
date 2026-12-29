@@ -221,6 +221,9 @@ function generic_object_binder:hit_callback(obj, amount, local_direction, who, b
 
 	if(who and is_object_actor_by_id(who:id())) then
 		xr_statistic.set_best_weapon(amount, who)
+		if xr_effects and xr_effects.df_ny_sv_apply_bonus_damage then
+			xr_effects.df_ny_sv_apply_bonus_damage(obj, amount, who)
+		end
 	end
 	
 	if self.st.hit then

@@ -218,7 +218,11 @@ function send_task(actor, type, task)
 	end
 
 	if local_actor:is_talking() then
-		local_actor:give_talk_message2(news_caption, news_text..".", icon, "iconed_answer_item")
+		local template = "talk_task_"..type
+		if type == "complete" and task:get_type() == _G.task.additional then
+			template = template.."_additional"
+		end
+		local_actor:give_talk_message2(news_text, news_caption, icon, template)
 	else
 		local_actor:give_game_news(news_caption, news_text..".", icon, 0, time_on_screen)
 	end

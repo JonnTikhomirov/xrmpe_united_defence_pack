@@ -263,6 +263,9 @@ silencer_smoke_particles   = weapons\generic_shoot_00
 
 snd_silncer_shot        = weapons\fn2000\aug_shot_sil
 
+snd_safemode_in         = actor\actions\safemode_assault_start
+snd_safemode_out        = actor\actions\safemode_assault_end
+
 snd_shoot_start                = weapons\sig550\layers\sig550_shoot_a_1
 snd_shoot_start1                = weapons\sig550\layers\sig550_shoot_a_2
 snd_shoot_start2                = weapons\sig550\layers\sig550_shoot_a_3
@@ -349,7 +352,7 @@ wanm_reload_jammed_a_w_gl = idle_gloff_auto
 wanm_reload_jammed_g      = idle_glon_jammed
 wanm_reload_jammed_a_g    = idle_glon_auto_jammed
 
-[wpn_fn2000_hud]:hud_base
+[wpn_fn2000_hud]:hud_base, hud_safemode_rifle
 zoom_hide_crosshair		        = true
 attach_place_idx			= 0
 item_visual				= dynamics\weapons\wpn_fn2000\wpn_fn2000_hud.ogf

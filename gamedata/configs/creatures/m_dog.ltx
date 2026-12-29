@@ -473,14 +473,6 @@ attack_params		= dog_attack_params_normal
 spec_rank			= normal
 community			= dog
 
-sound_idle				= monsters\dog\alt\bdog_idle_
-sound_eat				= monsters\dog\alt\bdog_eat_
-sound_aggressive		= monsters\dog\alt\bdog_attack_ ; издается, когда монстр преследует противника
-sound_attack_hit		= monsters\dog\alt\attack_hit_ ; звук для успешной попытки ударить или укусить (рык)
-sound_take_damage		= monsters\dog\alt\bdog_hurt_
-sound_threaten			= monsters\dog\alt\bdog_groan_
-sound_panic				= monsters\dog\alt\bdog_panic_
-sound_distant_idle		= monsters\dog\alt\bdog_distant_	; только для расстояний свыше 200м
 
 [dog_immunities_normal]
 burn_immunity			= 0.7
@@ -516,6 +508,15 @@ icon				= ui_npc_monster_dog_white
 ;panic_threshold		= 0.015; +UDP
 rank				= 100
 spec_rank			= strong
+
+sound_idle				= monsters\dog\alt\bdog_idle_
+sound_eat				= monsters\dog\alt\bdog_eat_
+sound_aggressive		= monsters\dog\alt\bdog_attack_ ; издается, когда монстр преследует противника
+sound_attack_hit		= monsters\dog\alt\attack_hit_ ; звук для успешной попытки ударить или укусить (рык)
+sound_take_damage		= monsters\dog\alt\bdog_hurt_
+sound_threaten			= monsters\dog\alt\bdog_groan_
+sound_panic				= monsters\dog\alt\bdog_panic_
+sound_distant_idle		= monsters\dog\alt\bdog_distant_	; только для расстояний свыше 200м
 
 [dog_strong]:dog_normal
 $spawn				= "monsters\dogs\dog_03_strong"

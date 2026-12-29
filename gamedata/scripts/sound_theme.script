@@ -9,8 +9,6 @@ actor_snd_obj = nil
 object_sound_table = {}
 actor_sound_table = {}
 
-local sounds_base = stalker_ids.sound_script + 10000
-
 function play_snd_obj_on_client(obj_id, snd_id, file_number, start_from)
 	local snd_obj = object_sound_table[snd_id]
 	
@@ -35,18 +33,15 @@ function play_actor_snd_on_client(played_id, snd_id)
 	end
 end
 
-function id()
-	sounds_base = sounds_base + 1
-	return sounds_base - 1
-end
 --function printf()
 --end
 --'--------------------------------------------------------------------------------------------------------------------
 --' Класс "звуковая коллекция сталкера"
 --'--------------------------------------------------------------------------------------------------------------------
 class "npc_sound"
-function npc_sound:__init(snd_ini, section)
+function npc_sound:__init(snd_ini, section, internal_id)
 	self.class_id = "npc_sound"
+	self.internal_type = internal_id
 		--' Параметры вычитывания звука
 	self.prefix = utils.cfg_get_bool(snd_ini, section, "npc_prefix", nil, false, false)
 	self.path = utils.cfg_get_string(snd_ini, section, "path", nil, true, "")
@@ -103,12 +98,43 @@ function npc_sound:is_playing(npc_id)
 	end
 	return obj:active_sound_count() ~= 0 or (self.pda_snd_obj and self.pda_snd_obj:playing())
 end
+
+-- Кэш списков файлов звука по пути без номера (prefix .. path). Файлы во время игры не меняются,
+-- а без кэша каждый NPC для каждой темы заново искал их через getFS():exist.
+-- Списки только читаются (play), поэтому одна таблица общая для всех NPC.
+local sound_paths_cache = {}
+-- ai_sound_paths_cache 0 выключает кэш (для сравнения); читается в init_npc_sound один раз на NPC
+local use_sound_paths_cache = true
+
+local function get_sound_paths(base)
+	local paths = use_sound_paths_cache and sound_paths_cache[base] or nil
+	if paths ~= nil then
+		return paths
+	end
+
+	paths = {}
+	local f = getFS()
+	if f:exist("$game_sounds$", base..".ogg") ~= nil then
+		paths[1] = base
+	else
+		local num = 1
+		while f:exist("$game_sounds$", base..num..".ogg") do
+			paths[num] = base..num
+			num = num + 1
+		end
+	end
+
+	if use_sound_paths_cache then
+		sound_paths_cache[base] = paths
+	end
+	return paths
+end
+
 function npc_sound:init_npc(npc)
 	--printf("Init %s snd NPC %s", self.section, npc:name())
 	local npc_id = npc:id()
 
 	self.npc[npc_id] = {}
-	self.sound_path[npc_id] = {}
 	
 	local character_prefix
 	if self.prefix == false then
@@ -116,31 +142,15 @@ function npc_sound:init_npc(npc)
 		npc:sound_prefix("characters_voice\\")
 	end
 	
-	self.npc[npc_id].id = id()
-	self.npc[npc_id].internal_type = iterator
+	self.npc[npc_id].internal_type = self.internal_type
 	
 	if self.is_combat_sound then
 		self.npc[npc_id].max = npc:add_combat_sound(self.path, nstl, snd_type.talk, 2, 1, self.npc[npc_id].internal_type,"bip01_head") - 1
 	else
 		self.npc[npc_id].max = npc:add_sound(self.path, nstl, snd_type.talk, 2, 1, self.npc[npc_id].internal_type) - 1
 	end
-		local f = getFS()
-	if f:exist("$game_sounds$",npc:sound_prefix()..self.path..".ogg") ~= nil then
-		self.sound_path[npc_id][1] = npc:sound_prefix()..self.path
-		-- + UP случайный вылет select_next_sound
-		self.npc[npc_id].max = 0
-		-- - UP
-	else
-		local num = 1
-		while f:exist("$game_sounds$",npc:sound_prefix()..self.path..num..".ogg") do
---			printf("adding sound ["..npc:sound_prefix()..self.path..num.."] to table id = "..num)
-			self.sound_path[npc_id][num] = npc:sound_prefix()..self.path..num
-			num = num + 1
-		end
-		-- + UP случайный вылет select_next_sound
-		self.npc[npc_id].max = #self.sound_path[npc_id] - 1
-		-- - UP
-	end
+	self.sound_path[npc_id] = get_sound_paths(npc:sound_prefix()..self.path)
+
 	if self.npc[npc_id].max < 0 then
 		abort("Couldnt find sounds %s with prefix %s", tostring(self.path), npc:sound_prefix())
 	end
@@ -198,22 +208,27 @@ function npc_sound:play(npc_id, faction, point, msg)
 	local npc = db.storage[npc_id] and db.storage[npc_id].object
 
 	if npc == nil then
+		--printf("coudnt find npc!!!")
 		return false
 	end
 
 --	if not self.play_always then
 		if self.group_snd then
 			if not self.can_play_group_sound then
+				--printf("coudnt play snd1!!!")
 				return false
 			end
 		else
 			if not self.can_play_sound[npc_id] then
+				--printf("coudnt play snd1!!!")
+				return false
 			end
 		end
 --	end
 
 	if self.played_time ~= nil and time_global() - self.played_time < self.idle_time
 	then
+		--printf("coudnt play snd2!!!")
 		return false
 	end
 
@@ -221,12 +236,14 @@ function npc_sound:play(npc_id, faction, point, msg)
 
 	local npc_data = self.npc[npc_id]
 		if(npc_data==nil) then
+			--printf("coudnt play nodata!!!")
 		return false
 	end
 	--' Выбор звука, который играть.
 	self.played_id = self:select_next_sound(npc_id)
 
 	if self.played_id == -1 then
+		--printf("coudnt play snd3!!!")
 		--' Пропускаем.
 		return false
 	end
@@ -234,20 +251,6 @@ function npc_sound:play(npc_id, faction, point, msg)
 	if npc ~= nil then
 		-- play_sound (u32 internal_type, u32 max_start_time, u32 min_start_time, u32 max_stop_time, u32 min_stop_time, u32 id)
 		npc:play_sound(npc_data.internal_type, self.delay_sound+0.06, self.delay_sound+0.05, 1, 0, self.played_id)
-		
-		local table_id = self.played_id + 1
-		local snd = self.sound_path[npc_id][table_id]
-		
-		if OnServer() then
-			local packet = net_packet()
-			
-			u_EventGen(packet, 59, npc:id()) --GE_STALKER_SND
-			packet:w_u16(npc_data.internal_type)
-			packet:w_u8(self.played_id)
-			packet:w_u8(1) -- check for -pda sound
-			u_EventSend(packet)
-		end
-		
 	end
 	
 	local table_id = self.played_id + 1
@@ -265,12 +268,6 @@ function npc_sound:play(npc_id, faction, point, msg)
 		self.pda_snd_obj.volume = 0.8
 	end
 	--printf("snd_path is "..tostring(self.sound_path[npc_id][table_id]))
-	-- + UP вылеты на зомбаках
-	if type(snd) ~= "string" then
-		printf_msg("sound_theme: snd is not string, but %s", type(snd))
-		return false
-	end
-	-- - UP
 	local snd_st, num_copy = string.gsub(snd, "\\", "_")
 
 	if self.group_snd then
@@ -665,20 +662,6 @@ function object_sound:is_playing ()
 	end
 end
 
-function object_sound:play_stk_obj_on_client(obj_id, file_number)
-	local obj = db.storage[obj_id] and db.storage[obj_id].object
-	local snd = self.sound[file_number]
-	local f = getFS()
-	if getLocalActor() and snd and f:exist("$game_sounds$", snd.."_pda.ogg") ~= nil and obj:position():distance_to_sqr(getLocalActor():position()) >= 5 then
-		self.pda_snd_obj = sound_object(snd.."_pda")
-		self.pda_snd_obj:play_at_pos(getLocalActor(), vector():set(0,0,0), 0, sound_object.s2d)
-		self.pda_snd_obj.volume = 0.8
-	end
-	
-	self.snd_obj = sound_object(snd)
-	self.snd_obj:play_at_pos(obj, obj:position(), 0, sound_object.s3d)
-end
-
 function object_sound:play_on_client(obj_id, file_number, start_from)
 	local obj = db.storage[obj_id] and db.storage[obj_id].object
 	
@@ -745,24 +728,24 @@ function object_sound:play(obj_id, faction, point, msg, force)
 	self.snd_obj:play_at_pos(obj, obj:position(), 0, sound_object.s3d)
 	
 	if OnServer() then 
-		if IsStalker(obj) then --чтобы не отправляли звуки, которые и так играют у клиента (двери, кнопки и т.д.)
+		if IsStalker(obj) then
 			local packet = net_packet()
 			u_EventGen(packet, 126, obj:id()) --GE_OBJECT_SND
 			packet:w_u8(self.local_id) --внутренний кастомный айдишник
 			packet:w_u8(self.played_id) --номер файла
 			u_EventSend(packet)
-		-- +UP
+		-- +UDP
 		elseif db.heli[obj_id] then
 			local packet = game_cl.GenerateGameMessage(GM_SCRIPT_PLAY_OBJ_SOUND)
 			packet:w_u16(obj:id())
 			packet:w_u16(self.local_id) --внутренний кастомный айдишник
 			packet:w_u8(self.played_id) --номер файла
 			u_EventSendReliable(packet)	
-		-- -UP
-		elseif self.sync then
+		-- -UDP
+		elseif self.sync then --чтобы не отправляли звуки, которые и так играют у клиента (двери, кнопки и т.д.)
 			local packet = net_packet()
 			u_EventGen(packet, 126, obj:id()) --GE_OBJECT_SND
-			packet:w_u16(self.local_id) --внутренний кастомный айдишник
+			packet:w_u8(self.local_id) --внутренний кастомный айдишник
 			packet:w_u8(self.played_id) --номер файла
 			u_EventSend(packet)
 			
@@ -935,6 +918,7 @@ function load_sound()
 	local id, value = "",""
 	local category = ""
 	local actor_snd_id = 0
+	local npc_snd_id = stalker_ids.sound_script + 10000
 	
 	--' начальная установка
 	theme = {}
@@ -946,7 +930,8 @@ function load_sound()
 
 		--' Определяем тип звука.
 		if type == "npc" then
-			theme[section] = npc_sound(snd_ini, section)
+			theme[section] = npc_sound(snd_ini, section, npc_snd_id)
+			npc_snd_id = npc_snd_id + 1
 		elseif type == "actor" then
 			theme[section] = actor_sound(snd_ini, section, actor_snd_id)
 			actor_sound_table[actor_snd_id] = theme[section]
@@ -961,13 +946,13 @@ end
 
 --' Загрузка звуков НПС
 function init_npc_sound(npc)
-	iterator = 20000
+	use_sound_paths_cache = get_console():get_integer("ai_sound_paths_cache") ~= 0
+	local community = character_community(npc)
 	for k,v in pairs(theme) do
 		if v.init_npc then
 			--printf("checking %s for %s (%s)", v.section, npc:name(), character_community(npc))
-			if v.avail_communities[character_community(npc)] ~= nil then
+			if v.avail_communities[community] ~= nil then
 				v:init_npc(npc)
-				iterator = iterator + 1
 			end
 		end
 	end

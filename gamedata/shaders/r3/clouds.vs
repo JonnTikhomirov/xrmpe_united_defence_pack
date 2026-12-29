@@ -23,8 +23,9 @@ vf main(vi v)
 	o.hpos = mul(m_WVP, v.p); // xform, input in world coords
 
 	// generate tcs
-	float2 d0 = v.dir.xy * 2 - 1;
-	float2 d1 = v.dir.wz * 2 - 1;
+	float4 dir = unpack_D3DCOLOR(v.dir);
+	float2 d0 = dir.xy * 2 - 1;
+	float2 d1 = dir.wz * 2 - 1;
 	float2 _0 = v.p.xz * CLOUD_TILE0 + d0 * timers.z * CLOUD_SPEED0;
 	float2 _1 = v.p.xz * CLOUD_TILE1 + d1 * timers.z * CLOUD_SPEED1;
 
@@ -32,7 +33,7 @@ vf main(vi v)
 	o.tc0 = float3(_0, scale); // copy tc
 	o.tc1 = _1;				   // copy tc
 
-	o.color = v.color; // copy color, low precision, cannot prescale even by 2
+	o.color = unpack_D3DCOLOR(v.color);
 	o.color.w *= pow(v.p.y, 25);
 
 	return o;
