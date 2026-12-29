@@ -1,0 +1,179 @@
+-- +UDP Мёртвый город. В финале наёмники сдерживают зомби до эвакуации.
+local wave_interval = 3000
+local zombies = {
+	"zombie_weak", "zombie_normal", "zombie_lab_1", "zombie_lab_2",
+	"zombie_lab_3", "zombie_lab_4", "zombie_strong", "zombie_trup_1",
+	"zombie_trup_2", "zombie_trup_3", "zombie_ghost"
+}
+
+-- Точки респавна редактор сохраняет в блоке 0x2000 файла level.game.
+-- Эти точки отсутствуют в списке объектов ALife.
+local function next_chunk(reader, limit)
+	if reader:r_tell() + 8 > limit then return end
+	local id = reader:r_u32()
+	local size = reader:r_u32()
+	local last = reader:r_tell() + size
+	if last <= limit then return id, last end
+end
+
+local function read_points(reader, points)
+	local limit = reader:r_elapsed()
+	local id, last = next_chunk(reader, limit)
+	while id and id ~= 0x2000 do
+		reader:r_seek(last)
+		id, last = next_chunk(reader, limit)
+	end
+	if not id then return end
+
+	while true do
+		local index, stop = next_chunk(reader, last)
+		if not index then return end
+		-- Координаты и углы занимают по 12 байт, за ними команда, тип и маска режимов.
+		if stop - reader:r_tell() >= 28 then
+			local pos = vector():set(reader:r_float(), reader:r_float(), reader:r_float())
+			reader:r_advance(12)
+			local team = reader:r_u8()
+			local kind = reader:r_u8()
+			local modes = reader:r_u16()
+			-- В редакторе у df_mutant_spawn команда 6, у df_player_spawn команда 4.
+			if team == 6 and kind == 0 and bit_and(modes, game_cl.game_id_df) ~= 0 then
+				local vertex = level.vertex_id(pos)
+				if vertex and vertex >= 0 and vertex < 4294967295 then
+					table.insert(points, {pos = pos, vertex = vertex})
+				end
+			end
+		end
+		reader:r_seek(stop)
+	end
+end
+
+local function spawn_points(obj)
+	local points = {}
+	local fs = getFS()
+	local reader = fs:r_open("$level$", "level.game")
+	if reader then
+		read_points(reader, points)
+		fs:r_close(reader)
+	end
+	if #points == 0 then
+		-- Движок уже выбрал для служебного мутанта штатную точку обороны.
+		to_log("! df_dead_city: нет точек мутантов, используем место появления служебного объекта")
+		points[1] = {pos = obj:position(), vertex = obj:level_vertex_id()}
+	end
+	-- Граф xrMPE содержит один уровень. Кэш вершин The Tool на сервере может быть пуст.
+	local graph = game_graph()
+	local last = 0
+	while graph:valid_vertex_id(last + 1) do last = last + 1 end
+	for _, point in ipairs(points) do
+		point.game_vertex = lua_helper.fGet_idGv_by_Pos(0, last, point.pos)
+	end
+	return points
+end
+
+function bind(obj)
+	if OnServer() and level.name() == "df_dead_city" and GameType() == game_cl.game_id_df then
+		obj:bind_object(dead_city_wave_binder(obj))
+	end
+end
+
+-- Один неуязвимый тушкан удерживает волну даже при одновременной гибели всей группы.
+-- В список целей вертолёта он не попадает.
+class "dead_city_wave_binder" (object_binder)
+
+function dead_city_wave_binder:__init(obj) super(obj)
+	self.spawned = {}
+	self.next_spawn = 0
+end
+
+-- Тушкан должен оставаться в счётчике волны. Задаём ему ожидание, как в mob_walker.
+local function hold_hider(obj)
+	xr_logic.mob_capture(obj, true)
+	action(obj, anim(anim.stand_idle, 0), cond(cond.time_end, time_infinite))
+end
+
+function dead_city_wave_binder:net_spawn(sobj)
+	if not object_binder.net_spawn(self, sobj) then return false end
+	-- На окраинах расстояние до игроков может превышать радиус переключения ALife.
+	alife():set_switch_offline(self.object:id(), false)
+	self.object:invulnerable(true)
+	hold_hider(self.object)
+	sobj:visible_for_map(false)
+	self.object:visible_for_map(false)
+	self.points = spawn_points(self.object)
+	return true
+end
+
+-- При удалении трупа движок может повторно выдать его ID другому объекту.
+local function living_zombie(sim, id, section)
+	local sobj = sim:object(id)
+	if not sobj or sobj:section_name() ~= section then return false end
+	local mob = level.object_by_id(id)
+	if mob then return mob:alive() end
+	return sobj:alive()
+end
+
+function dead_city_wave_binder:finish(sim)
+	self.finished = true
+	for id, section in pairs(self.spawned) do
+		if living_zombie(sim, id, section) then
+			df_add_exclude_id(id)
+		end
+	end
+	-- Убираем последнего учтённого противника только после исключения живых зомби.
+	local hider = sim:object(self.object:id())
+	if hider then sim:release(hider, true) end
+end
+
+function dead_city_wave_binder:update(delta)
+	object_binder.update(self, delta)
+	if self.finished or not has_alife_info("defence_wave_last_start") or has_alife_info("defence_wave_last_end") then return end
+
+	local sim = alife()
+	if has_alife_info("df_dead_city_evacuated") then
+		self:finish(sim)
+		return
+	end
+
+	if not self.object:get_script() or not self.object:action() then
+		hold_hider(self.object)
+	end
+
+	local now = time_global()
+	if now < self.next_spawn then return end
+	self.next_spawn = now + wave_interval
+
+	-- Зомби к игрокам ведёт движок обороны. Здесь только считаем выживших.
+	local count = 0
+	for id, section in pairs(self.spawned) do
+		if living_zombie(sim, id, section) then
+			count = count + 1
+		else
+			self.spawned[id] = nil
+		end
+	end
+
+	local players = 0
+	for _, actor in pairs(db.mp_actors) do
+		if actor:alive() then players = players + 1 end
+	end
+	if players == 0 then return end
+	local limit = math.min(12 + 6 * players, 42)
+	local left = math.min(limit - count, 2 + players)
+	if left <= 0 then return end
+
+	-- За один подход используем каждую точку не более одного раза.
+	for i = #self.points, 1, -1 do
+		local j = math.random(i)
+		self.points[i], self.points[j] = self.points[j], self.points[i]
+		local point = self.points[i]
+		local section = zombies[math.random(#zombies)]
+		local sobj = sim:create(section, point.pos, point.vertex, point.game_vertex)
+		if sobj then
+			sim:set_switch_offline(sobj.id, false)
+			self.spawned[sobj.id] = section
+			left = left - 1
+			if left == 0 then break end
+		end
+	end
+end
+-- -UDP
