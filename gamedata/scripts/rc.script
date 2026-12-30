@@ -572,7 +572,7 @@ end
 local function cl_next_request_token()
 	RC_REQUEST_SEQ = RC_REQUEST_SEQ + 1
 
-	local t = time_global and time_global() or os.clock()
+	local t = time_global()
 
 	if not RC_RANDOM_SEEDED then
 		math.randomseed(tonumber(t) or 0)

@@ -11,22 +11,24 @@ function parse_names(s)
 		return t
 end
 
-function read_file_to_string(fspath, fullname)
-	if not getFS():exist(fspath, fullname) then
-		return nil
-	end
-	
-	local file_reader = getFS():r_open(fspath, fullname)
-	if not file_reader then
+-- Читаем файл по полному пути или по имени относительно каталога движка
+function read_file_to_string(...)
+	local fs = getFS()
+	if not fs:exist(...) then
 		return nil
 	end
 
-	local str = ""
-	while not file_reader:r_eof() do
-		str = str .. string.char(file_reader:r_u8())
+	local reader = fs:r_open(...)
+	if not reader then
+		return nil
 	end
 
-	return str
+	local bytes = {}
+	while not reader:r_eof() do
+		bytes[#bytes + 1] = string.char(reader:r_u8())
+	end
+	-- fs:r_close(reader) -- В xrMPE 0.9.5.2 этот вызов прерывает функцию до возврата строки
+	return table.concat(bytes)
 end
 
 function all_players_in_zone(npc, zone, connected_only)
@@ -334,4 +336,52 @@ function hit_ex(obj, whoID, hit_type, power, weaponID, impulse, dir, bone, armor
 	-- packet:w_u32(bulletID or 0);
 	-- packet:w_u32(senderID or 0);
 	u_EventSend(packet)
+end
+
+-- Точки респавна редактор сохраняет в блоке 0x2000 файла level.game.
+-- Эти точки отсутствуют в списке объектов ALife.
+local function next_chunk(reader, limit)
+	if reader:r_tell() + 8 > limit then return end
+	local id = reader:r_u32()
+	local size = reader:r_u32()
+	local last = reader:r_tell() + size
+	if last <= limit then return id, last end
+end
+
+function get_level_spawn_points(point_team)
+	local points = {}
+	local fs = getFS()
+	local reader = fs:r_open("$level$", "level.game")
+	if reader then
+		local limit = reader:r_elapsed()
+		local id, last = next_chunk(reader, limit)
+		while id and id ~= 0x2000 do
+			reader:r_seek(last)
+			id, last = next_chunk(reader, limit)
+		end
+		if not id then return points end
+
+		while true do
+			local index, stop = next_chunk(reader, last)
+			if not index then return points end
+			-- Координаты и углы занимают по 12 байт, за ними команда, тип и маска режимов.
+			if stop - reader:r_tell() >= 28 then
+				local pos = vector():set(reader:r_float(), reader:r_float(), reader:r_float())
+				reader:r_advance(12)
+				local team = reader:r_u8()
+				local kind = reader:r_u8()
+				local modes = reader:r_u16()
+				-- В редакторе у df_mutant_spawn команда 6, у df_player_spawn команда 4.
+				if team == point_team and kind == 0 and bit_and(modes, game_cl.game_id_df) ~= 0 then
+					local vertex = level.vertex_id(pos)
+					if vertex and vertex >= 0 and vertex < 4294967295 then
+						table.insert(points, {pos = pos, vertex = vertex})
+					end
+				end
+			end
+			reader:r_seek(stop)
+		end
+		-- fs:r_close(reader) -- В xrMPE 0.9.5.2 этот вызов прерывает загрузку точек появления
+	end
+	return points
 end

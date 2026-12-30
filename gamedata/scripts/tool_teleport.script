@@ -323,24 +323,27 @@ end
 function teleport:SaveCustomPoints()
 	-- проверка доступности пространства имён IO (OGSR)
 	--if type(io) ~= "table" then return end --/>--+UDP
-	if true then return end --+UDP не пишем в VFS
-	to_log(sModule..":> SaveCustomPoints start to %s", self.ltx_path_save)
+	-- +UDP Изменения точек телепорта по-прежнему храним только в памяти
+	-- if true then return end --+UDP не пишем в VFS
+	-- to_log(sModule..":> SaveCustomPoints start to %s", self.ltx_path_save)
 
-	local iCntPoints = 0
-	local file = io.open(self.ltx_path_save, "w")
-	if file ~= nil then
-		file:write("[custom_points]\n")
-		if next(self.tCustomPoints) then
-			local tPoints = self.owner_script.SortTableByValue(self.tCustomPoints, "asc", "location")
-			for _, v in ipairs(tPoints) do
-				iCntPoints = iCntPoints + 1
-				file:write(string.format("%s, %.3f, %.3f, %.3f, %s, %s, \"%s\"\n", v.location, v.pos.x, v.pos.y, v.pos.z, v.lvid or "", v.gvid or "", v.name))
-			end
-		end
-		file:close()
-	end
+	-- local iCntPoints = 0
+	-- local file = io.open(self.ltx_path_save, "w")
+	-- if file ~= nil then
+	-- 	file:write("[custom_points]\n")
+	-- 	if next(self.tCustomPoints) then
+	-- 		local tPoints = self.owner_script.SortTableByValue(self.tCustomPoints, "asc", "location")
+	-- 		for _, v in ipairs(tPoints) do
+	-- 			iCntPoints = iCntPoints + 1
+	-- 			file:write(string.format("%s, %.3f, %.3f, %.3f, %s, %s, \"%s\"\n", v.location, v.pos.x, v.pos.y, v.pos.z, v.lvid or "", v.gvid or "", v.name))
+	-- 		end
+	-- 	end
+	-- 	file:close()
+	-- end
 
-	to_log(sModule..":> SaveCustomPoints points=[%d]", iCntPoints)
+	-- to_log(sModule..":> SaveCustomPoints points=[%d]", iCntPoints)
+	return
+	-- -UDP
 end
 
 -- установка состояния доп. диалога и органов управления под ним

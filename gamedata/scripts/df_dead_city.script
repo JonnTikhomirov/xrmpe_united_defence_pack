@@ -6,55 +6,8 @@ local zombies = {
 	"zombie_trup_2", "zombie_trup_3", "zombie_ghost"
 }
 
--- Точки респавна редактор сохраняет в блоке 0x2000 файла level.game.
--- Эти точки отсутствуют в списке объектов ALife.
-local function next_chunk(reader, limit)
-	if reader:r_tell() + 8 > limit then return end
-	local id = reader:r_u32()
-	local size = reader:r_u32()
-	local last = reader:r_tell() + size
-	if last <= limit then return id, last end
-end
-
-local function read_points(reader, points)
-	local limit = reader:r_elapsed()
-	local id, last = next_chunk(reader, limit)
-	while id and id ~= 0x2000 do
-		reader:r_seek(last)
-		id, last = next_chunk(reader, limit)
-	end
-	if not id then return end
-
-	while true do
-		local index, stop = next_chunk(reader, last)
-		if not index then return end
-		-- Координаты и углы занимают по 12 байт, за ними команда, тип и маска режимов.
-		if stop - reader:r_tell() >= 28 then
-			local pos = vector():set(reader:r_float(), reader:r_float(), reader:r_float())
-			reader:r_advance(12)
-			local team = reader:r_u8()
-			local kind = reader:r_u8()
-			local modes = reader:r_u16()
-			-- В редакторе у df_mutant_spawn команда 6, у df_player_spawn команда 4.
-			if team == 6 and kind == 0 and bit_and(modes, game_cl.game_id_df) ~= 0 then
-				local vertex = level.vertex_id(pos)
-				if vertex and vertex >= 0 and vertex < 4294967295 then
-					table.insert(points, {pos = pos, vertex = vertex})
-				end
-			end
-		end
-		reader:r_seek(stop)
-	end
-end
-
 local function spawn_points(obj)
-	local points = {}
-	local fs = getFS()
-	local reader = fs:r_open("$level$", "level.game")
-	if reader then
-		read_points(reader, points)
-		fs:r_close(reader)
-	end
+	local points = utils.get_level_spawn_points(6) or {}-- точки спавна мутантов
 	if #points == 0 then
 		-- Движок уже выбрал для служебного мутанта штатную точку обороны.
 		to_log("! df_dead_city: нет точек мутантов, используем место появления служебного объекта")
@@ -176,4 +129,3 @@ function dead_city_wave_binder:update(delta)
 		end
 	end
 end
--- -UDP

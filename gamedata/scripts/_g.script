@@ -1352,14 +1352,9 @@ function appdata_inis()
 		}
 
 		for k,v in pairs(files) do
-			if getFS():exist("$app_data_root$", v) then
-				local fname = getFS():update_path("$app_data_root$", v)
-				file = io.open(fname)
-				if file then
-					local str = file:read("*a")
-					file:close()
+			local str = utils.read_file_to_string("$app_data_root$", v)
+			if str then
 				appdata_inis_cache[k] = lua_helper.fParse_CustomData(str)
-				end
 			end
 		end
 	end

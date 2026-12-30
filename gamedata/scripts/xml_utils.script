@@ -616,22 +616,32 @@ end
 -- @param xmlFilePath the path for the XML file to load
 -- @return the XML loaded file content
 function xml2lua.loadFile(xmlFilePath)
-    local f, e = io.open(xmlFilePath, "r")
-    if f then
-        --Gets the entire file content and stores into a string
-        local content = f:read("*a")
-        f:close()
-        return content
-    end
+    -- +UDP Читаем XML через движок и сохраняем прежний формат переноса строк
+    -- local f, e = io.open(xmlFilePath, "r")
+    -- if f then
+    --     --Gets the entire file content and stores into a string
+    --     local content = f:read("*a")
+    --     f:close()
+    --     return content
+    -- end
 
-    error(e)
+    -- error(e)
+    local content = utils.read_file_to_string(xmlFilePath)
+    if not content then
+        error("Не удалось прочитать XML-файл " .. xmlFilePath)
+    end
+    return (content:gsub("\r\n", "\n"))
+    -- -UDP
 end
 
 -- Checks file existance
 -- @param xmlFilePath the path for the XML file to load
 function xml2lua.fileExists(xmlFilePath)
-	local f = io.open(xmlFilePath, "r")
-	if f ~= nil then io.close(f) return true else return false end
+	-- +UDP Проверяем наличие XML через файловую систему движка
+	-- local f = io.open(xmlFilePath, "r")
+	-- if f ~= nil then io.close(f) return true else return false end
+	return getFS():exist(xmlFilePath) ~= nil
+	-- -UDP
 end
 
 ---Gets an _attr element from a table that represents the attributes of an XML tag,
