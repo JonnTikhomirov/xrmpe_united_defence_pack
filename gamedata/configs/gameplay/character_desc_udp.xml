@@ -219,7 +219,7 @@
 		<class>neutral_veteran</class>
 		<community>stalker</community>
 			
-		<rank>70</rank>
+		<rank>650</rank> <!-- +UDP было 70 -->
 		<reputation>-1000</reputation>
 
 		<visual>actors\stalker_neutral\stalker_neutral_nauchniy</visual>
@@ -244,7 +244,7 @@
 		<class>neutral_veteran</class>
 		<community>stalker</community>
 	
-		<rank>70</rank>
+		<rank>650</rank> <!-- +UDP было 70 -->
 		<reputation>-1000</reputation>
 
 		<visual>actors\stalker_neutral\stalker_neutral_nauchniy</visual>
@@ -269,7 +269,7 @@
 		<class>neutral_veteran</class>
 		<community>stalker</community>
 			
-		<rank>70</rank>
+		<rank>650</rank> <!-- +UDP было 70 -->
 		<reputation>-1000</reputation>
 
 		<visual>actors\stalker_neutral\stalker_neutral_3</visual>
