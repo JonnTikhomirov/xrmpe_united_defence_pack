@@ -53,13 +53,11 @@ function dynamic_light_binder:net_spawn(sobj)
 	end
 	
 	if OnClient() then
-		if sobj.bone and sobj.bone ~= "" then
-			self.bone = sobj.bone
-		end
+		self.bone = utils.cfg_get_string(ini, sect, "bone", self, false, "", nil)
 
 		self.particle_path 	= utils.cfg_get_string(ini, sect, "particles", self.object, false, "", nil)
 		self.snd_path 		= utils.cfg_get_string(ini, sect, "snd", self.object, false, "", nil)
-	end
+	end	
 	self.object:set_fastcall(self.fastcall, self)
 	return true
 end
@@ -127,7 +125,7 @@ function dynamic_light_binder:update_effects()
 				end
 				self.particle:move_to(pos, fly_dir)
 			end
-		elseif self.particle_path and self.particle_path ~= "" then
+		elseif self.particle_path and self.particle_path ~= "" and self.object:get_physics_shell() ~= nil then
 			self.particle = xr_effects.play_particle_at_npc(db.actor, self.object, { self.particle_path, self.bone })
 		end
 		
