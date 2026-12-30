@@ -102,9 +102,10 @@ function campfire_binder:net_destroy()
 	object_binder.net_destroy(self)
 end
 
+local matches_section = "df_ignition"
 campfires_buttons_id = {}
 function bind_button(obj)
-	if not level.object_by_id(obj:story_id()) then
+	if OnServer() and not level.object_by_id(obj:story_id()) then
 		return
 	end
 	local binder = campfire_button_binder(obj)
@@ -118,7 +119,7 @@ class "campfire_button_binder" ( object_binder )
 function campfire_button_binder:__init(obj, sect) super(obj)
 	self.turn_on_snd_path 	= "device\\inv_matches"
 	self.turn_off_snd_path 	= "anomaly\\buzz_hit"
-	self.key_sect 			= "df_ignition"
+	self.key_sect 			= matches_section
 	self.map_spot 			= "campfire_pointer"
 	self.map_spot_hour_range= {20,4}
 	self.need_key 			= false
@@ -134,33 +135,58 @@ function campfire_button_binder:net_spawn(sobj)
 	db.add_zone(self.object)
 	db.add_obj(self.object)
 	
-	self.obj_campfire = level.object_by_id(self.object:story_id())
-	self.campfire = self.obj_campfire:get_campfire()
-	self.object:set_callback(callback.use_object, campfire_button_binder.use_callback, self)
-	if self.obj_campfire:spawn_ini() and self.obj_campfire:spawn_ini():section_exist("disabled") then
-		self.need_key = true
-	end
-
-	if OnClient() then
+	-- Кнопка может прийти на клиент раньше костра. Сохраняем состояние без запуска таймера.
+	if not OnServer() then
 		local ini = self.object:spawn_ini()
-		if ini:section_exist("disabled") then
-			self.campfire:turn_off()
-		elseif ini:section_exist("enabled") then
-			if not self.campfire:is_on() then
-				self.campfire:turn_on()
-			end
-			if self.need_key then
-				self.stop_time = time_global() + self.time
-			end
-		elseif self.need_key then
-			self.campfire:turn_off()
+		if ini and ini:section_exist("disabled") then
+			self.pending_state = false
+		elseif ini and ini:section_exist("enabled") then
+			self.pending_state = true
 		end
 	end
-
+	self:attach_campfire()
 	return true
 end
 
+function campfire_button_binder:attach_campfire()
+	local obj = level.object_by_id(self.object:story_id())
+	if not obj then
+		return false
+	end
+	self.campfire = obj:get_campfire()
+	if not self.campfire then
+		return false
+	end
+
+	local ini = obj:spawn_ini()
+	self.need_key = ini and ini:section_exist("disabled")
+	self.object:set_callback(callback.use_object, campfire_button_binder.use_callback, self)
+	if self.pending_state ~= nil then
+		self:apply_state(self.pending_state)
+		self.pending_state = nil
+	elseif not OnServer() and self.need_key then
+		self.campfire:turn_off()
+	end
+	return true
+end
+
+function campfire_button_binder:apply_state(enabled)
+	if enabled == self.campfire:is_on() then
+		return
+	end
+	if enabled then
+		self.campfire:turn_on()
+	else
+		self.campfire:turn_off()
+	end
+end
+
 function campfire_button_binder:net_destroy()
+	-- Освобождаем привязку кнопки, пока её ID не занял другой объект
+	local id = self.object:story_id()
+	if campfires_buttons_id[id] == self.object:id() then
+		campfires_buttons_id[id] = nil
+	end
 	db.del_zone( self.object )
 	db.del_obj(self.object)
 
@@ -172,6 +198,10 @@ end
 function campfire_button_binder:update(delta)
 	object_binder.update(self, delta)
 
+	-- Ожидаем появления костра до включения кнопки
+	if not self.campfire and not self:attach_campfire() then
+		return
+	end
 	if not self.init then
 		self.init = true
 		self.object:set_shape_flag(true)
@@ -202,81 +232,120 @@ function campfire_button_binder:update(delta)
 				self.object:set_tip_text("st_need_matches")
 			end
 		end
-	else
-		if self.campfire:is_on() and self.stop_time and time_global() > self.stop_time then
-			self:use_callback(self.object, nil)
-		end
+	-- Таймер срабатывает на сервере независимо от времени подключения игроков
+	end
+	if OnServer() and self.stop_time and time_global() >= self.stop_time then
+		self:turn_off()
 	end
 end
 
+-- Сервер сообщает итоговое состояние, инициатора и факт списания спичек
 function campfire_button_binder:use_callback(obj, who)
+	if not OnServer() or not who then
+		return
+	end
+
 	if self.campfire:is_on() then
-		self.campfire:turn_off()
+		self:turn_off(who)
+		return
+	end
 
-		if OnServer() then
-			local packet = net_packet()
-			u_EventGen(packet, 124, self.object:id()) -- GE_OBJECT_CHANGE_STATE
-			packet:w_u16(who and who:id() or 0)
-			u_EventSend(packet)
-
-			self:set_state(false)
-
-		elseif not self.stop_time or self.stop_time - time_global() > 1000 then -- что бы не шипел когда тухнет сам
-			-- только когда сервер выдал GE_OBJECT_CHANGE_STATE
-			if not self.turn_off_snd then
-				self.turn_off_snd = sound_object(self.turn_off_snd_path)
-			end
-			self.turn_off_snd:play_at_pos(self.object, self.object:position(), 0, sound_object.s3d)
-		end
-		self.stop_time = nil
-	else
-		if OnServer() then
-			local ingition = nil
-			if who and self.need_key then -- сервер знает кто, если нажал игрок
-				ingition = who:object(self.key_sect)
-			end
-			
-			if not self.need_key or ingition or not who then
-				self:turn_on()
-
-				self:set_state(true)
-
-				local packet = net_packet()
-				u_EventGen(packet, 124, self.object:id()) -- GE_OBJECT_CHANGE_STATE
-				packet:w_u16(who and who:id() or 0)
-				u_EventSend(packet)
-
-				if ingition then
-					alife():release(alife():object(ingition:id()), true)
-				end
-			end
-		else -- только когда сервер выдал GE_OBJECT_CHANGE_STATE
-			self:turn_on()
-
-			if not self.turn_on_snd then
-				self.turn_on_snd = sound_object(self.turn_on_snd_path)
-			end
-			self.turn_on_snd:play_at_pos(self.object, self.object:position(), 0, sound_object.s3d)
+	local matches
+	if self.need_key then
+		local item = who:object(self.key_sect)
+		matches = item and alife():object(item:id())
+		if not matches or matches.parent_id ~= who:id() then
+			return
 		end
 	end
+
+	self:turn_on(who, matches)
 end
 
-function campfire_button_binder:turn_on()
+function campfire_button_binder:turn_on(who, matches)
 	if self.need_key then
 		self.stop_time = time_global() + self.time
 	end
-	self.campfire:turn_on()
+	-- Повторное попадание огня продлевает горение без повторного переключения.
+	if self.campfire:is_on() then
+		return
+	end
+
+	if matches then
+		alife():release(matches, true)
+	end
+	self:sync_state(true, who, matches ~= nil)
 end
 
-function campfire_button_binder:set_state(state)
-	self.pk = get_netpk(alife():object(self.object:id()), 1)
-	if self.pk:isOk() then
-		self.data = self.pk:get()
-		if state == true then
-			self.data.custom_data:setStringRaw("[enabled]")
-		else
-			self.data.custom_data:setStringRaw("[disabled]")
-		end
-		self.pk:set(self.data)
+function campfire_button_binder:turn_off(who)
+	self.stop_time = nil
+	self:sync_state(false, who, false)
+end
+
+local function notify_matches(who_id, spent)
+	if spent and who_id ~= SV_OBJECT_ID and who_id == LocalActor() then
+		news_manager.relocate_item(getLocalActor(), "out", matches_section)
+	end
+end
+
+function campfire_button_binder:sync_state(enabled, who, spent)
+	-- Сначала обновляем состояние для тех, кто подключится позже.
+	local pk = get_netpk(alife():object(self.object:id()), 1)
+	if pk:isOk() then
+		local data = pk:get()
+		data.custom_data:setStringRaw(enabled and "[enabled]" or "[disabled]")
+		pk:set(data)
+	end
+
+	-- Отправляем команду до переключения зоны на сервере. Движок также синхронизирует зону.
+	local who_id = who and who:id() or SV_OBJECT_ID
+	local packet = game_cl.GenerateGameMessage(GM_SCRIPT_CAMPFIRE_STATE)
+	packet:w_u16(self.object:id())
+	packet:w_bool(enabled)
+	packet:w_u16(who_id)
+	packet:w_bool(spent)
+	u_EventSendReliable(packet)
+
+	self:apply_state(enabled)
+	if IsServerClient() then
+		notify_matches(who_id, spent)
+		self:play_use_sound(enabled, who_id)
+	end
+end
+
+function read_state(packet)
+	local button_id = packet:r_u16()
+	local enabled = packet:r_bool()
+	local who_id = packet:r_u16()
+	local spent = packet:r_bool()
+
+	-- Уведомление не зависит от того, успели ли загрузиться кнопка и сам костёр.
+	notify_matches(who_id, spent)
+	local st = db.storage[button_id]
+	local button = st and st.binder
+	if not button or not button.apply_state then
+		return
+	end
+
+	if button.campfire then
+		button:apply_state(enabled)
+	else
+		button.pending_state = enabled
+	end
+	button:play_use_sound(enabled, who_id)
+end
+
+function campfire_button_binder:play_use_sound(enabled, who_id)
+	-- Для пространственного звука нужен только костёр. Нулевой ID означает таймер или внешний огонь.
+	if who_id == SV_OBJECT_ID then
+		return
+	end
+
+	if enabled then
+		self.turn_on_snd = self.turn_on_snd or sound_object(self.turn_on_snd_path)
+		self.turn_on_snd:play_at_pos(self.object, self.object:position(), 0, sound_object.s3d)
+	else
+		self.turn_off_snd = self.turn_off_snd or sound_object(self.turn_off_snd_path)
+		self.turn_off_snd:play_at_pos(self.object, self.object:position(), 0, sound_object.s3d)
 	end
 end

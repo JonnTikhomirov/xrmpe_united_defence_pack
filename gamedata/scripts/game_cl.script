@@ -197,6 +197,12 @@ function TranslateGameMessage(packet)
 			rc.cl_handle(packet)
 		end
 	-- -UP
+	-- +UDP Явное состояние костра от сервера
+	elseif _type == GM_SCRIPT_CAMPFIRE_STATE then
+		if OnClient() and not OnServer() then
+			bind_campfire.read_state(packet)
+		end
+	-- -UDP
 	elseif _type == GM_SCRIPT_HELI_UPDATE then
 		if OnClient() then
 			bind_heli.read_script_update(packet)

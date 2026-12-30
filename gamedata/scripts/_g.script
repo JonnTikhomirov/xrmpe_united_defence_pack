@@ -64,6 +64,7 @@ GM_SCRIPT_HELI_UPDATE		= 3 + GM_SCRIPT_ADDON_EVENTS
 GM_SCRIPT_PLAY_OBJ_SOUND	= 4 + GM_SCRIPT_ADDON_EVENTS
 GM_SCRIPT_PLAY_PARTICLE		= 5 + GM_SCRIPT_ADDON_EVENTS -- не зацикленные партиклы
 GM_REMOTE_COMMAND_RESPONSE	= 6 + GM_SCRIPT_ADDON_EVENTS
+GM_SCRIPT_CAMPFIRE_STATE	= 7 + GM_SCRIPT_ADDON_EVENTS -- +UDP Состояние костра и расход спичек
 ----------------------------------------------------------------------
 
 ----------------------------------------------------------------------
@@ -1116,7 +1117,7 @@ function show_all_ui(show)
 	end
 end
 
--- + UP
+-- +UDP
 ---@param fmt string
 function string_format_safe(fmt, ...)
     return string_format_fallback(fmt, false, ...)
@@ -1357,7 +1358,7 @@ function appdata_inis()
 				if file then
 					local str = file:read("*a")
 					file:close()
-					appdata_inis_cache[k] = lua_helper.fParse_CustomData(str)
+				appdata_inis_cache[k] = lua_helper.fParse_CustomData(str)
 				end
 			end
 		end

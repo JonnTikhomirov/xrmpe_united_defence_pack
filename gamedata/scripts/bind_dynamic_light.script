@@ -622,7 +622,7 @@ function light_molotov_fire:update(delta)
 					self:hit_to(actor_obj)
 				end
 			end
-			if not self.campfires_checked then
+			if OnServer() and not self.campfires_checked then
 				for id, button_id in pairs(bind_campfire.campfires_buttons_id) do
 					local cb_st = db.storage[button_id]
 					if cb_st and cb_st.object and cb_st.binder and cb_st.binder.turn_on
